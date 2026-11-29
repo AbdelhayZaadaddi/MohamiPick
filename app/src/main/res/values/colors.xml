@@ -2,4 +2,33 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Accent: buttons, selected states, links. oklch(0.42 0.09 255) -->
+    <color name="accent">#284E7D</color>
+    <!-- Dark navy: splash, next-appointment card, avatar initials. oklch(0.32 0.08 255) -->
+    <color name="navy_dark">#13335A</color>
+
+    <!-- Backgrounds -->
+    <color name="background_main">#F6F4F0</color>
+    <color name="background_card">#FFFFFF</color>
+    <color name="border">#D9D4CB</color>
+
+    <!-- Text -->
+    <color name="text_primary">#1C1B19</color>
+    <color name="text_secondary">#6B6760</color>
+    <color name="text_on_accent">#FFFFFF</color>
+
+    <!-- Avatar & rating -->
+    <color name="avatar_tint">#E4E0F0</color>
+    <color name="star_gold">#C8941A</color>
+
+    <!-- Status badges: background + text -->
+    <color name="status_confirmed_bg">#E3F1E6</color>
+    <color name="status_confirmed_text">#2E7D45</color>
+    <color name="status_pending_bg">#FBEFD9</color>
+    <color name="status_pending_text">#A66A00</color>
+    <color name="status_done_bg">#E4E0F0</color>
+    <color name="status_done_text">#5B4E8C</color>
+    <color name="status_cancelled_bg">#F8E1DF</color>
+    <color name="status_cancelled_text">#B3362B</color>
 </resources>
