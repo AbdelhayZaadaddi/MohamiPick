@@ -12,6 +12,7 @@
     <color name="background_main">#F6F4F0</color>
     <color name="background_card">#FFFFFF</color>
     <color name="border">#D9D4CB</color>
+    <color name="segment_bg">#ECE9E3</color>
 
     <!-- Text -->
     <color name="text_primary">#1C1B19</color>
