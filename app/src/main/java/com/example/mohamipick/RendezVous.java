@@ -1,0 +1,70 @@
+package com.example.mohamipick;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class RendezVous {
+
+    public enum Type { CABINET, APPEL, VISIO }
+    public enum Statut { EN_ATTENTE, CONFIRME, ANNULE, TERMINE }
+
+    private final int id;
+    private final int avocatId;
+    private final String avocatNom;
+    private final String specialite;
+    private final String avocatTelephone;
+    private final Type type;
+    private long dateMillis;
+    private final String motif;
+    private Statut statut;
+
+    public RendezVous(int id, int avocatId, String avocatNom, String specialite,
+                      String avocatTelephone, Type type, long dateMillis,
+                      String motif, Statut statut) {
+        this.id = id;
+        this.avocatId = avocatId;
+        this.avocatNom = avocatNom;
+        this.specialite = specialite;
+        this.avocatTelephone = avocatTelephone;
+        this.type = type;
+        this.dateMillis = dateMillis;
+        this.motif = motif;
+        this.statut = statut;
+    }
+
+    public int getId() { return id; }
+    public int getAvocatId() { return avocatId; }
+    public String getAvocatNom() { return avocatNom; }
+    public String getSpecialite() { return specialite; }
+    public String getAvocatTelephone() { return avocatTelephone; }
+    public Type getType() { return type; }
+    public long getDateMillis() { return dateMillis; }
+    public String getMotif() { return motif; }
+    public Statut getStatut() { return statut; }
+
+    public void setDateMillis(long dateMillis) { this.dateMillis = dateMillis; }
+    public void setStatut(Statut statut) { this.statut = statut; }
+
+    /** Rendez-vous futur et encore actif (en attente ou confirmé). */
+    public boolean isAVenir() {
+        return dateMillis >= System.currentTimeMillis()
+                && (statut == Statut.EN_ATTENTE || statut == Statut.CONFIRME);
+    }
+
+    public boolean isEnLigne() { return type != Type.CABINET; }
+
+    public String getDateFormatee() {
+        String s = new SimpleDateFormat("EEE d MMM yyyy 'à' HH:mm", Locale.FRENCH)
+                .format(new Date(dateMillis));
+        return s.substring(0, 1).toUpperCase(Locale.FRENCH) + s.substring(1);
+    }
+
+    public String getTypeLibelle() {
+        switch (type) {
+            case APPEL: return "Appel";
+            case VISIO: return "Visio";
+            default:    return "Au cabinet";
+        }
+    }
+}

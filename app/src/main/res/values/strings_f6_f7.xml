@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- F6 -->
+    <string name="mes_rdv_title">Mes rendez-vous</string>
+    <string name="tab_upcoming">À venir</string>
+    <string name="tab_past">Passés</string>
+    <string name="empty_upcoming">Aucun rendez-vous à venir</string>
+    <string name="empty_past">Aucun rendez-vous passé</string>
+    <string name="btn_join">Rejoindre</string>
+    <string name="btn_postpone">Reporter</string>
+    <string name="btn_cancel_rdv">Annuler</string>
+
+    <!-- F7 -->
+    <string name="hint_message">Écrire un message…</string>
+    <string name="btn_end_consult">Terminer la consultation</string>
+
+    <!-- Accessibilité -->
+    <string name="cd_back">Retour</string>
+    <string name="cd_attach">Joindre un document</string>
+    <string name="cd_send">Envoyer</string>
+    <string name="cd_call">Appeler</string>
+    <string name="cd_video">Visioconférence</string>
+</resources>

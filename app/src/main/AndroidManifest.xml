@@ -25,6 +25,11 @@
         <activity
             android:name=".MainActivity"
             android:exported="false" />
+        <activity android:name=".MesRendezVousActivity" android:exported="false" />
+        <activity
+            android:name=".ConsultationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
