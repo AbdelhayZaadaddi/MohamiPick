@@ -30,6 +30,17 @@
             android:name=".ConsultationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ProfilAvocatActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ReservationActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ConfirmationRdvActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
