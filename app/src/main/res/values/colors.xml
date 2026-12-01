@@ -18,6 +18,8 @@
     <color name="text_primary">#1C1B19</color>
     <color name="text_secondary">#6B6760</color>
     <color name="text_on_accent">#FFFFFF</color>
+    <color name="white_70">#B3FFFFFF</color>
+    <color name="white_15">#26FFFFFF</color>
 
     <!-- Avatar & rating -->
     <color name="avatar_tint">#E4E0F0</color>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Section titles: "Spécialités", "Avocats recommandés" -->
+    <style name="HomeSectionTitle">
+        <item name="android:textSize">@dimen/text_subtitle</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- "Voir tout" links -->
+    <style name="SectionLink">
+        <item name="android:textSize">@dimen/text_secondary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/accent</item>
+    </style>
+
+    <!-- Specialty tile on the home screen -->
+    <style name="SpecialtyTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="SpecialtyIcon">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/bg_circle_tint</item>
+        <item name="android:padding">11dp</item>
+        <item name="tint">@color/navy_dark</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="SpecialtyLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textSize">@dimen/text_secondary</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- One option of the Client / Avocat switch (RadioButton) -->
+    <style name="SegmentOption">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_segment_option</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Filter chips on the lawyers list -->
+    <style name="FilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textSize">@dimen/text_chip</item>
+        <item name="chipStrokeColor">@color/border</item>
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="checkedIconVisible">false</item>
+    </style>
+</resources>

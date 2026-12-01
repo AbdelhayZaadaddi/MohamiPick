@@ -25,6 +25,20 @@
         <activity
             android:name=".MainActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".AccueilActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ListeAvocatsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".MesRendezVousActivity" android:exported="false" />
         <activity
             android:name=".ConsultationActivity"
@@ -41,6 +55,16 @@
         <activity
             android:name=".ConfirmationRdvActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".AvisActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ProfilUtilisateurActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

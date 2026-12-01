@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F3 - Accueil et recherche d'avocats -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_main"
+    android:orientation="vertical">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp">
+
+            <!-- ===== Header: greeting + avatar ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/greeting"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/text_body_small" />
+
+                    <TextView
+                        android:id="@+id/userName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_title"
+                        android:textStyle="bold"
+                        tools:text="Abdelhay" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/userAvatar"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:background="@drawable/bg_circle_tint"
+                    android:gravity="center"
+                    android:textColor="@color/navy_dark"
+                    android:textSize="@dimen/text_body_large"
+                    android:textStyle="bold"
+                    tools:text="AZ" />
+            </LinearLayout>
+
+            <!-- ===== Search bar ===== -->
+            <include
+                layout="@layout/layout_search_bar"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="18dp" />
+
+            <!-- ===== Next appointment (dark navy card) ===== -->
+            <LinearLayout
+                android:id="@+id/cardNextAppointment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_card_navy"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/next_appointment"
+                    android:textColor="@color/white_70"
+                    android:textSize="@dimen/text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/bg_circle_tint"
+                        android:gravity="center"
+                        android:textColor="@color/navy_dark"
+                        android:textSize="@dimen/text_body_large"
+                        android:textStyle="bold"
+                        tools:text="SA" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/nextLawyerName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/text_subtitle"
+                            android:textStyle="bold"
+                            tools:text="Me Salma Alaoui" />
+
+                        <TextView
+                            android:id="@+id/nextLawyerSpecialty"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/white_70"
+                            android:textSize="@dimen/text_secondary"
+                            tools:text="Droit des affaires · Visio" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Date + time -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_pill_translucent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_calendar"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:id="@+id/nextDate"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/text_secondary"
+                        tools:text="Lun. 8 déc. 2026" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_clock"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:id="@+id/nextTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/text_secondary"
+                        tools:text="10:30" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===== Specialties ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/HomeSectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/specialties" />
+
+                <TextView
+                    android:id="@+id/seeAllSpecialties"
+                    style="@style/SectionLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/see_all" />
+            </LinearLayout>
+
+            <!-- Row 1 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/specFamille"
+                    style="@style/SpecialtyTile">
+
+                    <ImageView
+                        style="@style/SpecialtyIcon"
+                        android:src="@drawable/ic_spec_famille" />
+
+                    <TextView
+                        style="@style/SpecialtyLabel"
+                        android:text="@string/spec_famille" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/specPenal"
+                    style="@style/SpecialtyTile"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp">
+
+                    <ImageView
+                        style="@style/SpecialtyIcon"
+                        android:src="@drawable/ic_spec_penal" />
+
+                    <TextView
+                        style="@style/SpecialtyLabel"
+                        android:text="@string/spec_penal" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/specAffaires"
+                    style="@style/SpecialtyTile">
+
+                    <ImageView
+                        style="@style/SpecialtyIcon"
+                        android:src="@drawable/ic_spec_affaires" />
+
+                    <TextView
+                        style="@style/SpecialtyLabel"
+                        android:text="@string/spec_affaires" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Row 2 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/specTravail"
+                    style="@style/SpecialtyTile">
+
+                    <ImageView
+                        style="@style/SpecialtyIcon"
+                        android:src="@drawable/ic_spec_travail" />
+
+                    <TextView
+                        style="@style/SpecialtyLabel"
+                        android:text="@string/spec_travail" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/specImmobilier"
+                    style="@style/SpecialtyTile"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp">
+
+                    <ImageView
+                        style="@style/SpecialtyIcon"
+                        android:src="@drawable/ic_spec_immobilier" />
+
+                    <TextView
+                        style="@style/SpecialtyLabel"
+                        android:text="@string/spec_immobilier" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/specFiscal"
+                    style="@style/SpecialtyTile">
+
+                    <ImageView
+                        style="@style/SpecialtyIcon"
+                        android:src="@drawable/ic_spec_fiscal" />
+
+                    <TextView
+                        style="@style/SpecialtyLabel"
+                        android:text="@string/spec_fiscal" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===== Recommended lawyers ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/HomeSectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/recommended_lawyers" />
+
+                <TextView
+                    android:id="@+id/seeAllLawyers"
+                    style="@style/SectionLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/see_all" />
+            </LinearLayout>
+
+            <!-- Filled by an Adapter later; tools:listitem shows sample cards in the preview -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerRecommended"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:nestedScrollingEnabled="false"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="3"
+                tools:listitem="@layout/item_avocat" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- ===== Bottom navigation ===== -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/border_width"
+        android:background="@color/border" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/background_card"
+        app:itemIconTint="@color/bottom_nav_item"
+        app:itemTextColor="@color/bottom_nav_item"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav" />
+</LinearLayout>

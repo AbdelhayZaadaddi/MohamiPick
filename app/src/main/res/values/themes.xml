@@ -8,6 +8,8 @@
         <item name="colorOnPrimaryContainer">@color/navy_dark</item>
         <item name="colorSecondary">@color/accent</item>
         <item name="colorOnSecondary">@color/text_on_accent</item>
+        <item name="colorSecondaryContainer">@color/avatar_tint</item>
+        <item name="colorOnSecondaryContainer">@color/navy_dark</item>
 
         <!-- Backgrounds, cards, inputs -->
         <item name="android:colorBackground">@color/background_main</item>

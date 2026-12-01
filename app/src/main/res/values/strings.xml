@@ -13,4 +13,44 @@
     <string name="btn_google">Continuer avec Google</string>
     <string name="no_account">Pas encore de compte ?</string>
     <string name="create_account">Créer un compte</string>
+
+    <!-- F2: Register -->
+    <string name="register_title">Créer un compte</string>
+    <string name="register_subtitle">Rejoignez MohamiPick en quelques secondes</string>
+    <string name="hint_full_name">Nom complet</string>
+    <string name="hint_confirm_password">Confirmer le mot de passe</string>
+    <string name="btn_register">S\'inscrire</string>
+    <string name="have_account">Déjà un compte ?</string>
+    <string name="link_login">Se connecter</string>
+    <string name="back">Retour</string>
+
+    <!-- F3: Accueil -->
+    <string name="greeting">Bonjour,</string>
+    <string name="hint_search">Avocat, spécialité ou ville</string>
+    <string name="filters">Filtres</string>
+    <string name="next_appointment">Prochain rendez-vous</string>
+    <string name="specialties">Spécialités</string>
+    <string name="see_all">Voir tout</string>
+    <string name="recommended_lawyers">Avocats recommandés</string>
+    <string name="spec_famille">Famille</string>
+    <string name="spec_penal">Pénal</string>
+    <string name="spec_affaires">Affaires</string>
+    <string name="spec_travail">Travail</string>
+    <string name="spec_immobilier">Immobilier</string>
+    <string name="spec_fiscal">Fiscal</string>
+    <string name="nav_accueil">Accueil</string>
+    <string name="nav_rendez_vous">Rendez-vous</string>
+    <string name="nav_profil">Profil</string>
+
+    <!-- F3: Liste des avocats -->
+    <string name="lawyers_title">Avocats</string>
+    <string name="filter_all">Tous</string>
+    <string name="review_sent">Merci ! Votre avis a été envoyé</string>
+    <string name="per_consultation">/ consultation</string>
+
+    <plurals name="lawyers_found">
+        <item quantity="one">%d avocat trouvé</item>
+        <item quantity="many">%d avocats trouvés</item>
+        <item quantity="other">%d avocats trouvés</item>
+    </plurals>
 </resources>
