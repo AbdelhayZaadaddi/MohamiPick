@@ -56,11 +56,15 @@ public class RendezVousAdapter extends RecyclerView.Adapter<RendezVousAdapter.VH
         h.tvTypeMotif.setText(r.getTypeLibelle() + " · " + r.getMotif());
         appliquerStatut(h.tvStatut, r.getStatut());
 
-        boolean modifiable = r.isAVenir();
-        boolean rejoindre = modifiable && r.isEnLigne()
+        boolean actif = r.isAVenir();
+        // Une consultation commencée ne peut plus être annulée ni reportée
+        boolean modifiable = actif && !r.isCommence();
+        boolean rejoindre = actif && r.isEnLigne()
                 && r.getStatut() == RendezVous.Statut.CONFIRME;
 
-        h.layoutActions.setVisibility(modifiable ? View.VISIBLE : View.GONE);
+        h.layoutActions.setVisibility(modifiable || rejoindre ? View.VISIBLE : View.GONE);
+        h.btnAnnuler.setVisibility(modifiable ? View.VISIBLE : View.GONE);
+        h.btnReporter.setVisibility(modifiable ? View.VISIBLE : View.GONE);
         h.btnRejoindre.setVisibility(rejoindre ? View.VISIBLE : View.GONE);
 
         h.btnAnnuler.setOnClickListener(v -> listener.onAnnuler(r));

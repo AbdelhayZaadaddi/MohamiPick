@@ -9,6 +9,9 @@ public class RendezVous {
     public enum Type { CABINET, APPEL, VISIO }
     public enum Statut { EN_ATTENTE, CONFIRME, ANNULE, TERMINE }
 
+    /** Durée d'une consultation : le rendez-vous reste actif pendant ce temps après son heure de début. */
+    public static final long DUREE_MILLIS = 60 * 60_000L;
+
     private final int id;
     private final int avocatId;
     private final String avocatNom;
@@ -46,11 +49,14 @@ public class RendezVous {
     public void setDateMillis(long dateMillis) { this.dateMillis = dateMillis; }
     public void setStatut(Statut statut) { this.statut = statut; }
 
-    /** Rendez-vous futur et encore actif (en attente ou confirmé). */
+    /** Rendez-vous à venir ou en cours, et encore actif (en attente ou confirmé). */
     public boolean isAVenir() {
-        return dateMillis >= System.currentTimeMillis()
+        return System.currentTimeMillis() < dateMillis + DUREE_MILLIS
                 && (statut == Statut.EN_ATTENTE || statut == Statut.CONFIRME);
     }
+
+    /** Vrai dès que l'heure de début est passée. */
+    public boolean isCommence() { return System.currentTimeMillis() >= dateMillis; }
 
     public boolean isEnLigne() { return type != Type.CABINET; }
 
