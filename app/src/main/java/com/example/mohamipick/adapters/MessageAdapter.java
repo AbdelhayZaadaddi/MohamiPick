@@ -1,5 +1,7 @@
-package com.example.mohamipick;
+package com.example.mohamipick.adapters;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.models.Message;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;

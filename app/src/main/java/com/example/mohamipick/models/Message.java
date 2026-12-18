@@ -1,4 +1,4 @@
-package com.example.mohamipick;
+package com.example.mohamipick.models;
 
 public class Message {
     private final boolean envoye;        // true = envoyé par moi

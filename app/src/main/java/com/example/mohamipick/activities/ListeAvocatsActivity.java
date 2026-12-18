@@ -1,5 +1,9 @@
-package com.example.mohamipick;
+package com.example.mohamipick.activities;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.adapters.AvocatAdapter;
+import com.example.mohamipick.database.AvocatTable;
+import com.example.mohamipick.models.Avocat;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -27,7 +31,7 @@ public class ListeAvocatsActivity extends AppCompatActivity {
     /** Mot-clé tapé dans la recherche, ou null. */
     public static final String EXTRA_MOT_CLE = "mot_cle";
 
-    private final List<Avocat> tous = Avocat.exemples();
+    private List<Avocat> tous;
     private final AvocatAdapter adapter = new AvocatAdapter();
     private ChipGroup chips;
     private EditText inputSearch;
@@ -46,6 +50,7 @@ public class ListeAvocatsActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
+        tous = new AvocatTable(this).getTous();
         chips = findViewById(R.id.chipGroupSpecialties);
         inputSearch = findViewById(R.id.inputSearch);
         resultsCount = findViewById(R.id.resultsCount);

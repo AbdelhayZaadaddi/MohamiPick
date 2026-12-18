@@ -1,5 +1,7 @@
-package com.example.mohamipick;
+package com.example.mohamipick.adapters;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.models.RendezVous;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;

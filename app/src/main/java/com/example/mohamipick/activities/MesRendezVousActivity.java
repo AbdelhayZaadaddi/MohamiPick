@@ -1,5 +1,9 @@
-package com.example.mohamipick;
+package com.example.mohamipick.activities;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.adapters.RendezVousAdapter;
+import com.example.mohamipick.database.RendezVousTable;
+import com.example.mohamipick.models.RendezVous;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
@@ -27,7 +31,7 @@ public class MesRendezVousActivity extends AppCompatActivity implements RendezVo
     /** Identifiant de l'utilisateur reçu depuis AccueilActivity / ConfirmationRdvActivity. */
     public static final String EXTRA_USER_ID = "user_id";
 
-    private RendezVousRepository repo;
+    private RendezVousTable repo;
     private RendezVousAdapter adapter;
     private TabLayout tabs;
     private TextView tvEmpty;
@@ -43,7 +47,7 @@ public class MesRendezVousActivity extends AppCompatActivity implements RendezVo
             return insets;
         });
 
-        repo = RendezVousRepository.getInstance();
+        repo = new RendezVousTable(this);
         // String userId = getIntent().getStringExtra(EXTRA_USER_ID);  // utile quand l'auth sera réelle
 
         tvEmpty = findViewById(R.id.tv_empty);

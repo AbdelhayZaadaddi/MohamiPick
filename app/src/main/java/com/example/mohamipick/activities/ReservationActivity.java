@@ -1,6 +1,9 @@
 
-package com.example.mohamipick;
+package com.example.mohamipick.activities;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.database.RendezVousTable;
+import com.example.mohamipick.models.RendezVous;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
@@ -20,10 +23,6 @@ import java.util.Locale;
 public class ReservationActivity extends AppCompatActivity {
 
     private int avocatId;
-    private String nom;
-    private String specialite;
-    private String telephone;
-    private String prix;
 
     private Calendar dateRdv;
     private TextView tvDate;
@@ -40,15 +39,6 @@ public class ReservationActivity extends AppCompatActivity {
 
         avocatId = intent.getIntExtra(
                 ProfilAvocatActivity.EXTRA_AVOCAT_ID, 11);
-        nom = intent.getStringExtra(ProfilAvocatActivity.EXTRA_NOM);
-        specialite = intent.getStringExtra(ProfilAvocatActivity.EXTRA_SPECIALITE);
-        telephone = intent.getStringExtra(ProfilAvocatActivity.EXTRA_TELEPHONE);
-        prix = intent.getStringExtra(ProfilAvocatActivity.EXTRA_PRIX);
-
-        if (nom == null) nom = "Me Salma Benjelloun";
-        if (specialite == null) specialite = "Droit de la famille";
-        if (telephone == null) telephone = "+212600000001";
-        if (prix == null) prix = "300 DH";
 
         tvDate = findViewById(R.id.tv_date);
         tvHeure = findViewById(R.id.tv_heure);
@@ -153,15 +143,8 @@ public class ReservationActivity extends AppCompatActivity {
             type = RendezVous.Type.VISIO;
         }
 
-        int rdvId = RendezVousRepository.getInstance().ajouter(
-                avocatId,
-                nom,
-                specialite,
-                telephone,
-                type,
-                dateRdv.getTimeInMillis(),
-                motif
-        );
+        int rdvId = new RendezVousTable(this).ajouter(
+                avocatId, type, dateRdv.getTimeInMillis(), motif);
 
         Intent confirmation = new Intent(
                 ReservationActivity.this,

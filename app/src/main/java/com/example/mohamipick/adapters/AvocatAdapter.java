@@ -1,5 +1,8 @@
-package com.example.mohamipick;
+package com.example.mohamipick.adapters;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.activities.ProfilAvocatActivity;
+import com.example.mohamipick.models.Avocat;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;

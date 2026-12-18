@@ -1,5 +1,11 @@
-package com.example.mohamipick;
+package com.example.mohamipick.activities;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.adapters.MessageAdapter;
+import com.example.mohamipick.database.MessageTable;
+import com.example.mohamipick.database.RendezVousTable;
+import com.example.mohamipick.models.Message;
+import com.example.mohamipick.models.RendezVous;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.database.Cursor;
@@ -31,7 +37,8 @@ public class ConsultationActivity extends AppCompatActivity {
     public static final String EXTRA_RDV_ID = "rdv_id";
     public static final String EXTRA_AVOCAT_ID = "avocat_id";
 
-    private RendezVousRepository repo;
+    private RendezVousTable rendezVousTable;
+    private MessageTable messageTable;
     private RendezVous rdv;
     private List<Message> messages;
     private MessageAdapter adapter;
@@ -57,8 +64,9 @@ public class ConsultationActivity extends AppCompatActivity {
             return insets;
         });
 
-        repo = RendezVousRepository.getInstance();
-        rdv = repo.getById(getIntent().getIntExtra(EXTRA_RDV_ID, -1));
+        rendezVousTable = new RendezVousTable(this);
+        messageTable = new MessageTable(this);
+        rdv = rendezVousTable.getById(getIntent().getIntExtra(EXTRA_RDV_ID, -1));
         if (rdv == null) { // rendez-vous introuvable
             finish();
             return;
@@ -68,7 +76,13 @@ public class ConsultationActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tv_sous_titre))
                 .setText(rdv.getTypeLibelle() + " · " + rdv.getDateFormatee());
 
-        messages = repo.getMessages(rdv.getId());
+        messages = messageTable.getMessages(rdv.getId());
+        if (messages.isEmpty()) { // première ouverture : message d'accueil de l'avocat
+            Message accueil = new Message(false, "Bonjour, je suis disponible pour notre consultation.",
+                    null, System.currentTimeMillis());
+            messageTable.ajouter(rdv.getId(), accueil);
+            messages.add(accueil);
+        }
         adapter = new MessageAdapter(messages);
         rv = findViewById(R.id.rv_messages);
         LinearLayoutManager lm = new LinearLayoutManager(this);
@@ -95,19 +109,23 @@ public class ConsultationActivity extends AppCompatActivity {
     // ---------- Messagerie ----------
     private void envoyer(String texte, String documentNom) {
         Message m = new Message(true, texte, documentNom, System.currentTimeMillis());
-        repo.addMessage(rdv.getId(), m);
-        adapter.notifyItemInserted(messages.size() - 1);
-        rv.scrollToPosition(messages.size() - 1);
+        ajouterMessage(m);
     }
 
     /** Démo : l'avocat répond automatiquement. À supprimer quand un vrai backend sera branché. */
     private void simulerReponse() {
         handler.postDelayed(() -> {
-            repo.addMessage(rdv.getId(), new Message(false,
+            ajouterMessage(new Message(false,
                     "Bien reçu, merci. Je regarde cela.", null, System.currentTimeMillis()));
-            adapter.notifyItemInserted(messages.size() - 1);
-            rv.scrollToPosition(messages.size() - 1);
         }, 1500);
+    }
+
+    /** Enregistre le message dans la base puis l'affiche. */
+    private void ajouterMessage(Message m) {
+        messageTable.ajouter(rdv.getId(), m);
+        messages.add(m);
+        adapter.notifyItemInserted(messages.size() - 1);
+        rv.scrollToPosition(messages.size() - 1);
     }
 
     private String nomFichier(Uri uri) {
@@ -147,17 +165,11 @@ public class ConsultationActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Terminer la consultation ?")
                 .setPositiveButton("Terminer", (d, w) -> {
-                    repo.terminer(rdv.getId());
-                    Intent i = new Intent();
-                    i.setClassName(getPackageName(), getPackageName() + ".AvisActivity");
+                    rendezVousTable.terminer(rdv.getId());
+                    Intent i = new Intent(this, AvisActivity.class);
                     i.putExtra(EXTRA_RDV_ID, rdv.getId());
                     i.putExtra(EXTRA_AVOCAT_ID, rdv.getAvocatId());
-                    try {
-                        startActivity(i);
-                    } catch (ActivityNotFoundException e) {
-                        // AvisActivity (F8) n'existe pas encore
-                        Toast.makeText(this, "Écran d'avis (F8) pas encore créé", Toast.LENGTH_SHORT).show();
-                    }
+                    startActivity(i);
                     finish();
                 })
                 .setNegativeButton("Continuer", null)

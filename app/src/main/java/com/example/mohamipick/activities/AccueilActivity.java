@@ -1,5 +1,8 @@
-package com.example.mohamipick;
+package com.example.mohamipick.activities;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.adapters.AvocatAdapter;
+import com.example.mohamipick.database.AvocatTable;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.inputmethod.EditorInfo;
@@ -57,9 +60,9 @@ public class AccueilActivity extends AppCompatActivity {
             return false;
         });
 
-        // Avocats recommandés : les 3 premiers des données d'exemple ; un clic ouvre le profil (F4)
+        // Avocats recommandés : les 3 premiers de la base ; un clic ouvre le profil (F4)
         AvocatAdapter adapter = new AvocatAdapter();
-        adapter.setItems(Avocat.exemples().subList(0, 3));
+        adapter.setItems(new AvocatTable(this).getTous().subList(0, 3));
         RecyclerView recycler = findViewById(R.id.recyclerRecommended);
         recycler.setAdapter(adapter);
 

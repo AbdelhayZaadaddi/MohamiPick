@@ -1,5 +1,6 @@
-package com.example.mohamipick;
+package com.example.mohamipick.activities;
 
+import com.example.mohamipick.R;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;

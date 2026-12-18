@@ -1,4 +1,4 @@
-package com.example.mohamipick;
+package com.example.mohamipick.models;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -18,9 +18,9 @@ public class RendezVous {
     private final String specialite;
     private final String avocatTelephone;
     private final Type type;
-    private long dateMillis;
+    private final long dateMillis;
     private final String motif;
-    private Statut statut;
+    private final Statut statut;
 
     public RendezVous(int id, int avocatId, String avocatNom, String specialite,
                       String avocatTelephone, Type type, long dateMillis,
@@ -45,9 +45,6 @@ public class RendezVous {
     public long getDateMillis() { return dateMillis; }
     public String getMotif() { return motif; }
     public Statut getStatut() { return statut; }
-
-    public void setDateMillis(long dateMillis) { this.dateMillis = dateMillis; }
-    public void setStatut(Statut statut) { this.statut = statut; }
 
     /** Rendez-vous à venir ou en cours, et encore actif (en attente ou confirmé). */
     public boolean isAVenir() {

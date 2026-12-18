@@ -1,6 +1,10 @@
 
-package com.example.mohamipick;
+package com.example.mohamipick.activities;
 
+import com.example.mohamipick.R;
+import com.example.mohamipick.database.RendezVousTable;
+import com.example.mohamipick.models.Avocat;
+import com.example.mohamipick.models.RendezVous;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
@@ -23,7 +27,7 @@ public class ConfirmationRdvActivity extends AppCompatActivity {
 
         int rdvId = getIntent().getIntExtra(EXTRA_RDV_ID, -1);
 
-        RendezVous rdv = RendezVousRepository.getInstance().getById(rdvId);
+        RendezVous rdv = new RendezVousTable(this).getById(rdvId);
 
         if (rdv == null) {
             Toast.makeText(this,

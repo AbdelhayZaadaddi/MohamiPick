@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MohamiPick">
         <activity
-            android:name=".LoginActivity"
+            android:name=".activities.LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -23,46 +23,46 @@
         </activity>
 
         <activity
-            android:name=".MainActivity"
+            android:name=".activities.MainActivity"
             android:exported="false" />
 
         <activity
-            android:name=".RegisterActivity"
+            android:name=".activities.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".AccueilActivity"
+            android:name=".activities.AccueilActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ListeAvocatsActivity"
+            android:name=".activities.ListeAvocatsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".MesRendezVousActivity" android:exported="false" />
+        <activity android:name=".activities.MesRendezVousActivity" android:exported="false" />
         <activity
-            android:name=".ConsultationActivity"
+            android:name=".activities.ConsultationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ProfilAvocatActivity"
+            android:name=".activities.ProfilAvocatActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ReservationActivity"
+            android:name=".activities.ReservationActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ConfirmationRdvActivity"
+            android:name=".activities.ConfirmationRdvActivity"
             android:exported="false" />
 
         <activity
-            android:name=".AvisActivity"
+            android:name=".activities.AvisActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ProfilUtilisateurActivity"
+            android:name=".activities.ProfilUtilisateurActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

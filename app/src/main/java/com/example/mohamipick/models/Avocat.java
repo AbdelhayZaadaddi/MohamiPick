@@ -1,11 +1,8 @@
-package com.example.mohamipick;
+package com.example.mohamipick.models;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 
-/** Un avocat affiché dans les listes (données d'exemple en attendant une vraie source). */
+/** Un avocat affiché dans les listes (lu depuis la base SQLite). */
 public class Avocat {
 
     public final int id;
@@ -56,22 +53,5 @@ public class Avocat {
                 || specialiteDetail.toLowerCase(Locale.FRANCE).contains(m)
                 || specialite.toLowerCase(Locale.FRANCE).contains(m)
                 || ville.toLowerCase(Locale.FRANCE).contains(m);
-    }
-
-    public static List<Avocat> exemples() {
-        return new ArrayList<>(Arrays.asList(
-                new Avocat(11, "Me Salma Benjelloun", "Famille", "Droit de la famille", "Casablanca",
-                        4.8, 35, "300 DH", "+212600000001", "8 ans", "Arabe, Français, Anglais"),
-                new Avocat(12, "Me Karim Bennani", "Pénal", "Droit pénal", "Rabat",
-                        4.7, 52, "400 DH", "+212600000002", "12 ans", "Arabe, Français"),
-                new Avocat(13, "Me Yasmine El Idrissi", "Affaires", "Droit des affaires", "Casablanca",
-                        4.9, 41, "500 DH", "+212600000003", "10 ans", "Arabe, Français, Anglais"),
-                new Avocat(14, "Me Omar Tazi", "Travail", "Droit du travail", "Marrakech",
-                        4.6, 28, "250 DH", "+212600000004", "6 ans", "Arabe, Français"),
-                new Avocat(15, "Me Nadia Chraibi", "Immobilier", "Droit immobilier", "Tanger",
-                        4.5, 19, "350 DH", "+212600000005", "9 ans", "Arabe, Français, Espagnol"),
-                new Avocat(16, "Me Hamza Alaoui", "Fiscal", "Droit fiscal", "Fès",
-                        4.7, 23, "450 DH", "+212600000006", "11 ans", "Arabe, Français")
-        ));
     }
 }
