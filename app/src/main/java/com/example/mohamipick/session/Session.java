@@ -36,7 +36,7 @@ public class Session {
         ouvrir(context, ecranAccueil(utilisateur.role));
     }
 
-    private static Class<?> ecranAccueil(Utilisateur.Role role) {
+    public static Class<?> ecranAccueil(Utilisateur.Role role) {
         switch (role) {
             case ADMIN:  return AdminAccueilActivity.class;
             case AVOCAT: return AvocatAccueilActivity.class;

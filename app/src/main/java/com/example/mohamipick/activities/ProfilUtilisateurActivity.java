@@ -27,6 +27,10 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Même couleur que l'espace de l'utilisateur
+        Utilisateur.Role role = Session.getUtilisateur(this).role;
+        if (role == Utilisateur.Role.AVOCAT) setTheme(R.style.Theme_MohamiPick_Avocat);
+        if (role == Utilisateur.Role.ADMIN) setTheme(R.style.Theme_MohamiPick_Admin);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_profil_utilisateur);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -37,6 +41,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         afficherCompte(Session.getUtilisateur(this));
+        BarreNavigation.installer(this, R.id.nav_profil);
 
         // « Mes rendez-vous » -> F6
         findViewById(R.id.row_my_rdv).setOnClickListener(v ->

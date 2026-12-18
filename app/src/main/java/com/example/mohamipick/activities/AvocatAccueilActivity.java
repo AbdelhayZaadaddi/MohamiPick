@@ -64,6 +64,14 @@ public class AvocatAccueilActivity extends AppCompatActivity implements DemandeA
         });
     }
 
+    /** Retour depuis la barre du bas d'un autre écran : on ouvre l'onglet choisi. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        int onglet = intent.getIntExtra(BarreNavigation.EXTRA_ONGLET, 0);
+        if (onglet != 0) bottomNav.setSelectedItemId(onglet);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();

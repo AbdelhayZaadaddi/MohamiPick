@@ -81,9 +81,11 @@ public class AccueilActivity extends AppCompatActivity {
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_rendez_vous) {
-                openMesRendezVous();
+                startActivity(new Intent(this, MesRendezVousActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
             } else if (id == R.id.nav_profil) {
-                startActivity(new Intent(this, ProfilUtilisateurActivity.class));
+                startActivity(new Intent(this, ProfilUtilisateurActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
             }
             return false; // l'onglet « Accueil » reste sélectionné sur cet écran
         });

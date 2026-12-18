@@ -45,6 +45,7 @@ public class MesRendezVousActivity extends AppCompatActivity implements RendezVo
             return insets;
         });
 
+        BarreNavigation.installer(this, R.id.nav_rendez_vous);
         repo = new RendezVousTable(this);
 
         tvEmpty = findViewById(R.id.tv_empty);
