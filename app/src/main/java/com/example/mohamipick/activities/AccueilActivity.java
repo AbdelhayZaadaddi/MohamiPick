@@ -3,10 +3,16 @@ package com.example.mohamipick.activities;
 import com.example.mohamipick.R;
 import com.example.mohamipick.adapters.AvocatAdapter;
 import com.example.mohamipick.database.AvocatTable;
+import com.example.mohamipick.database.RendezVousTable;
+import com.example.mohamipick.models.RendezVous;
+import com.example.mohamipick.models.Utilisateur;
+import com.example.mohamipick.session.Session;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.StringRes;
@@ -17,6 +23,11 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 // F3 - Accueil et recherche d'avocats
 public class AccueilActivity extends AppCompatActivity {
@@ -76,6 +87,34 @@ public class AccueilActivity extends AppCompatActivity {
             }
             return false; // l'onglet « Accueil » reste sélectionné sur cet écran
         });
+    }
+
+    /** Au retour sur l'écran : nom de l'utilisateur et prochain rendez-vous à jour. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Utilisateur moi = Session.getUtilisateur(this);
+        ((TextView) findViewById(R.id.userName)).setText(moi.nom);
+        ((TextView) findViewById(R.id.userAvatar)).setText(moi.getInitiales());
+
+        View carte = findViewById(R.id.cardNextAppointment);
+        List<RendezVous> aVenir = new RendezVousTable(this).getAVenir(moi.id);
+        if (aVenir.isEmpty()) {
+            carte.setVisibility(View.GONE);
+            return;
+        }
+        RendezVous r = aVenir.get(0);
+        Date date = new Date(r.getDateMillis());
+        carte.setVisibility(View.VISIBLE);
+        ((TextView) findViewById(R.id.nextLawyerName)).setText(r.getAvocatNom());
+        ((TextView) findViewById(R.id.nextLawyerSpecialty))
+                .setText(r.getSpecialite() + " · " + r.getTypeLibelle());
+        ((TextView) findViewById(R.id.nextInitials))
+                .setText(new Utilisateur(0, r.getAvocatNom(), "", "", Utilisateur.Role.AVOCAT).getInitiales());
+        ((TextView) findViewById(R.id.nextDate))
+                .setText(new SimpleDateFormat("EEE d MMM yyyy", Locale.FRENCH).format(date));
+        ((TextView) findViewById(R.id.nextTime))
+                .setText(new SimpleDateFormat("HH:mm", Locale.FRENCH).format(date));
     }
 
     private void openListOnClick(int viewId, @StringRes int specialty) {

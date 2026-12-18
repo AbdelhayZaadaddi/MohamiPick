@@ -110,6 +110,7 @@
 
             <!-- ===== Stats (chevauche le header) ===== -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_stats"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -250,6 +251,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/til_city"
+                    android:visibility="gone"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

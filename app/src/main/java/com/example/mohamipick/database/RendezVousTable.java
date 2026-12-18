@@ -8,17 +8,17 @@ import android.database.sqlite.SQLiteDatabase;
 import com.example.mohamipick.models.RendezVous;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /** Lecture et écriture de la table « rendez_vous ». */
 public class RendezVousTable {
 
-    // JOIN : le nom, la spécialité et le téléphone viennent de la table « avocats »
+    // JOIN : les noms viennent des tables « avocats » et « utilisateurs » (le client)
     private static final String SELECT =
-            "SELECT r.id, r.avocat_id, a.nom, a.specialite_detail, a.telephone, "
+            "SELECT r.id, u.nom, r.avocat_id, a.nom, a.specialite_detail, a.telephone, "
                     + "r.type, r.date_millis, r.motif, r.statut "
-                    + "FROM rendez_vous r JOIN avocats a ON a.id = r.avocat_id";
+                    + "FROM rendez_vous r JOIN avocats a ON a.id = r.avocat_id "
+                    + "JOIN utilisateurs u ON u.id = r.client_id";
 
     private final DatabaseHelper helper;
 
@@ -43,22 +43,23 @@ public class RendezVousTable {
         return liste.isEmpty() ? null : liste.get(0);
     }
 
-    /** Du plus proche au plus lointain. */
-    public List<RendezVous> getAVenir() {
+    /** Rendez-vous à venir d'un client, du plus proche au plus lointain. */
+    public List<RendezVous> getAVenir(int clientId) {
         List<RendezVous> resultat = new ArrayList<>();
-        for (RendezVous r : lire(SELECT + " ORDER BY r.date_millis")) {
+        for (RendezVous r : lire(SELECT + " WHERE r.client_id = " + clientId
+                + " ORDER BY r.date_millis")) {
             if (r.isAVenir()) resultat.add(r);
         }
         return resultat;
     }
 
-    /** Du plus récent au plus ancien. */
-    public List<RendezVous> getPasses() {
+    /** Rendez-vous passés d'un client, du plus récent au plus ancien. */
+    public List<RendezVous> getPasses(int clientId) {
         List<RendezVous> resultat = new ArrayList<>();
-        for (RendezVous r : lire(SELECT + " ORDER BY r.date_millis")) {
+        for (RendezVous r : lire(SELECT + " WHERE r.client_id = " + clientId
+                + " ORDER BY r.date_millis DESC")) {
             if (!r.isAVenir()) resultat.add(r);
         }
-        Collections.reverse(resultat);
         return resultat;
     }
 
@@ -93,9 +94,9 @@ public class RendezVousTable {
         SQLiteDatabase db = helper.getReadableDatabase();
         Cursor c = db.rawQuery(requete, null);
         while (c.moveToNext()) {
-            liste.add(new RendezVous(c.getInt(0), c.getInt(1), c.getString(2), c.getString(3),
-                    c.getString(4), RendezVous.Type.valueOf(c.getString(5)), c.getLong(6),
-                    c.getString(7), RendezVous.Statut.valueOf(c.getString(8))));
+            liste.add(new RendezVous(c.getInt(0), c.getString(1), c.getInt(2), c.getString(3),
+                    c.getString(4), c.getString(5), RendezVous.Type.valueOf(c.getString(6)),
+                    c.getLong(7), c.getString(8), RendezVous.Statut.valueOf(c.getString(9))));
         }
         c.close();
         return liste;

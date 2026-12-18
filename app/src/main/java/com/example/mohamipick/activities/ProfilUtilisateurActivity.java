@@ -1,9 +1,18 @@
 package com.example.mohamipick.activities;
 
 import com.example.mohamipick.R;
+import com.example.mohamipick.database.RendezVousTable;
+import com.example.mohamipick.models.RendezVous;
+import com.example.mohamipick.models.Utilisateur;
 import com.example.mohamipick.session.Session;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,6 +35,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        afficherCompte(Session.getUtilisateur(this));
 
         // « Mes rendez-vous » -> F6
         findViewById(R.id.row_my_rdv).setOnClickListener(v ->
@@ -33,5 +43,34 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
 
         // « Se déconnecter » -> Login, en vidant la pile d'écrans
         findViewById(R.id.row_logout).setOnClickListener(v -> Session.deconnecter(this));
+    }
+
+    private void afficherCompte(Utilisateur moi) {
+        texte(R.id.tv_avatar, moi.getInitiales());
+        texte(R.id.tv_name_header, moi.nom);
+        texte(R.id.tv_email_header, moi.email);
+        texte(R.id.tv_member_since, moi.getRoleLibelle());
+        texte(R.id.et_name, moi.nom);
+        texte(R.id.et_email, moi.email);
+        texte(R.id.et_phone, moi.telephone);
+
+        // Les statistiques et « Mes rendez-vous » ne concernent que le client
+        if (moi.role != Utilisateur.Role.CLIENT) {
+            findViewById(R.id.card_stats).setVisibility(View.GONE);
+            findViewById(R.id.row_my_rdv).setVisibility(View.GONE);
+            return;
+        }
+        RendezVousTable table = new RendezVousTable(this);
+        List<RendezVous> tous = table.getAVenir(moi.id);
+        tous.addAll(table.getPasses(moi.id));
+        Set<Integer> avocats = new HashSet<>();
+        for (RendezVous r : tous) avocats.add(r.getAvocatId());
+        texte(R.id.tv_stat_rdv, String.valueOf(tous.size()));
+        texte(R.id.tv_stat_avocats, String.valueOf(avocats.size()));
+        texte(R.id.tv_stat_avis, "0"); // les avis ne sont pas encore enregistrés
+    }
+
+    private void texte(int champ, String valeur) {
+        ((TextView) findViewById(champ)).setText(valeur);
     }
 }

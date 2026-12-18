@@ -1,6 +1,7 @@
 package com.example.mohamipick.activities;
 
 import com.example.mohamipick.R;
+import com.example.mohamipick.session.Session;
 import com.example.mohamipick.adapters.RendezVousAdapter;
 import com.example.mohamipick.database.RendezVousTable;
 import com.example.mohamipick.models.RendezVous;
@@ -28,9 +29,6 @@ import java.util.List;
 
 public class MesRendezVousActivity extends AppCompatActivity implements RendezVousAdapter.Listener {
 
-    /** Identifiant de l'utilisateur reçu depuis AccueilActivity / ConfirmationRdvActivity. */
-    public static final String EXTRA_USER_ID = "user_id";
-
     private RendezVousTable repo;
     private RendezVousAdapter adapter;
     private TabLayout tabs;
@@ -48,7 +46,6 @@ public class MesRendezVousActivity extends AppCompatActivity implements RendezVo
         });
 
         repo = new RendezVousTable(this);
-        // String userId = getIntent().getStringExtra(EXTRA_USER_ID);  // utile quand l'auth sera réelle
 
         tvEmpty = findViewById(R.id.tv_empty);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
@@ -74,7 +71,8 @@ public class MesRendezVousActivity extends AppCompatActivity implements RendezVo
 
     private void refresh() {
         boolean aVenir = tabs.getSelectedTabPosition() <= 0;
-        List<RendezVous> list = aVenir ? repo.getAVenir() : repo.getPasses();
+        List<RendezVous> list = aVenir
+                ? repo.getAVenir(Session.getId(this)) : repo.getPasses(Session.getId(this));
         adapter.setItems(list);
         tvEmpty.setText(aVenir ? R.string.empty_upcoming : R.string.empty_past);
         tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);

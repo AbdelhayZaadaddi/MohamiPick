@@ -13,6 +13,7 @@ public class RendezVous {
     public static final long DUREE_MILLIS = 60 * 60_000L;
 
     private final int id;
+    private final String clientNom;
     private final int avocatId;
     private final String avocatNom;
     private final String specialite;
@@ -22,10 +23,11 @@ public class RendezVous {
     private final String motif;
     private final Statut statut;
 
-    public RendezVous(int id, int avocatId, String avocatNom, String specialite,
+    public RendezVous(int id, String clientNom, int avocatId, String avocatNom, String specialite,
                       String avocatTelephone, Type type, long dateMillis,
                       String motif, Statut statut) {
         this.id = id;
+        this.clientNom = clientNom;
         this.avocatId = avocatId;
         this.avocatNom = avocatNom;
         this.specialite = specialite;
@@ -37,6 +39,7 @@ public class RendezVous {
     }
 
     public int getId() { return id; }
+    public String getClientNom() { return clientNom; }
     public int getAvocatId() { return avocatId; }
     public String getAvocatNom() { return avocatNom; }
     public String getSpecialite() { return specialite; }
