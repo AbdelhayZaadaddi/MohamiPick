@@ -87,7 +87,7 @@ public class RendezVousAdapter extends RecyclerView.Adapter<RendezVousAdapter.VH
         return sb.toString();
     }
 
-    private void appliquerStatut(TextView tv, RendezVous.Statut statut) {
+    static void appliquerStatut(TextView tv, RendezVous.Statut statut) {
         Context c = tv.getContext();
         int bg, txt;
         String label;

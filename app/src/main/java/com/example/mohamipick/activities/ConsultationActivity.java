@@ -6,13 +6,13 @@ import com.example.mohamipick.database.MessageTable;
 import com.example.mohamipick.database.RendezVousTable;
 import com.example.mohamipick.models.Message;
 import com.example.mohamipick.models.RendezVous;
+import com.example.mohamipick.models.Utilisateur;
+import com.example.mohamipick.session.Session;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -22,6 +22,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -44,7 +45,7 @@ public class ConsultationActivity extends AppCompatActivity {
     private MessageAdapter adapter;
     private RecyclerView rv;
     private EditText etMessage;
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean moiAvocat;
 
     // Sélecteur de document (partage de pièces : contrat, PV, justificatifs…)
     private final ActivityResultLauncher<String[]> pickDocument =
@@ -72,18 +73,16 @@ public class ConsultationActivity extends AppCompatActivity {
             return;
         }
 
-        ((TextView) findViewById(R.id.tv_avocat_nom)).setText(rdv.getAvocatNom());
+        // La même conversation sert au client et à l'avocat : on affiche « l'autre »
+        moiAvocat = Session.getUtilisateur(this).role == Utilisateur.Role.AVOCAT;
+        TextView tvNom = findViewById(R.id.tv_avocat_nom);
+        tvNom.setText(moiAvocat ? rdv.getClientNom() : rdv.getAvocatNom());
+        if (moiAvocat) tvNom.setTextColor(ContextCompat.getColor(this, R.color.avocat));
         ((TextView) findViewById(R.id.tv_sous_titre))
                 .setText(rdv.getTypeLibelle() + " · " + rdv.getDateFormatee());
 
         messages = messageTable.getMessages(rdv.getId());
-        if (messages.isEmpty()) { // première ouverture : message d'accueil de l'avocat
-            Message accueil = new Message(false, "Bonjour, je suis disponible pour notre consultation.",
-                    null, System.currentTimeMillis());
-            messageTable.ajouter(rdv.getId(), accueil);
-            messages.add(accueil);
-        }
-        adapter = new MessageAdapter(messages);
+        adapter = new MessageAdapter(messages, moiAvocat);
         rv = findViewById(R.id.rv_messages);
         LinearLayoutManager lm = new LinearLayoutManager(this);
         lm.setStackFromEnd(true);
@@ -98,7 +97,6 @@ public class ConsultationActivity extends AppCompatActivity {
             if (t.isEmpty()) return;
             envoyer(t, null);
             etMessage.setText("");
-            simulerReponse();
         });
         findViewById(R.id.btn_attach).setOnClickListener(v -> pickDocument.launch(new String[]{"*/*"}));
         findViewById(R.id.btn_call).setOnClickListener(v -> appeler());
@@ -108,16 +106,8 @@ public class ConsultationActivity extends AppCompatActivity {
 
     // ---------- Messagerie ----------
     private void envoyer(String texte, String documentNom) {
-        Message m = new Message(true, texte, documentNom, System.currentTimeMillis());
+        Message m = new Message(!moiAvocat, texte, documentNom, System.currentTimeMillis());
         ajouterMessage(m);
-    }
-
-    /** Démo : l'avocat répond automatiquement. À supprimer quand un vrai backend sera branché. */
-    private void simulerReponse() {
-        handler.postDelayed(() -> {
-            ajouterMessage(new Message(false,
-                    "Bien reçu, merci. Je regarde cela.", null, System.currentTimeMillis()));
-        }, 1500);
     }
 
     /** Enregistre le message dans la base puis l'affiche. */
@@ -142,7 +132,8 @@ public class ConsultationActivity extends AppCompatActivity {
     // ---------- Appel / Visio ----------
     private void appeler() {
         // ACTION_DIAL ouvre le composeur sans demander de permission
-        Intent i = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + rdv.getAvocatTelephone()));
+        Intent i = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:"
+                + (moiAvocat ? rdv.getClientTelephone() : rdv.getAvocatTelephone())));
         try {
             startActivity(i);
         } catch (ActivityNotFoundException e) {
@@ -166,19 +157,15 @@ public class ConsultationActivity extends AppCompatActivity {
                 .setTitle("Terminer la consultation ?")
                 .setPositiveButton("Terminer", (d, w) -> {
                     rendezVousTable.terminer(rdv.getId());
-                    Intent i = new Intent(this, AvisActivity.class);
-                    i.putExtra(EXTRA_RDV_ID, rdv.getId());
-                    i.putExtra(EXTRA_AVOCAT_ID, rdv.getAvocatId());
-                    startActivity(i);
+                    if (!moiAvocat) { // seul le client donne un avis
+                        Intent i = new Intent(this, AvisActivity.class);
+                        i.putExtra(EXTRA_RDV_ID, rdv.getId());
+                        i.putExtra(EXTRA_AVOCAT_ID, rdv.getAvocatId());
+                        startActivity(i);
+                    }
                     finish();
                 })
                 .setNegativeButton("Continuer", null)
                 .show();
-    }
-
-    @Override
-    protected void onDestroy() {
-        handler.removeCallbacksAndMessages(null);
-        super.onDestroy();
     }
 }

@@ -16,6 +16,7 @@ import java.util.Set;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -58,6 +59,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
         if (moi.role != Utilisateur.Role.CLIENT) {
             findViewById(R.id.card_stats).setVisibility(View.GONE);
             findViewById(R.id.row_my_rdv).setVisibility(View.GONE);
+            if (moi.role == Utilisateur.Role.AVOCAT) couleur(R.color.avocat);
             return;
         }
         RendezVousTable table = new RendezVousTable(this);
@@ -68,6 +70,11 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
         texte(R.id.tv_stat_rdv, String.valueOf(tous.size()));
         texte(R.id.tv_stat_avocats, String.valueOf(avocats.size()));
         texte(R.id.tv_stat_avis, "0"); // les avis ne sont pas encore enregistrés
+    }
+
+    private void couleur(int couleur) {
+        findViewById(R.id.header_profil)
+                .setBackgroundColor(ContextCompat.getColor(this, couleur));
     }
 
     private void texte(int champ, String valeur) {

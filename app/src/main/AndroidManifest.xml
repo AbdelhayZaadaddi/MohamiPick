@@ -36,6 +36,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".activities.AvocatAccueilActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MohamiPick.Avocat" />
+
+        <activity
             android:name=".activities.ListeAvocatsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

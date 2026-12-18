@@ -34,4 +34,7 @@
     <color name="status_done_text">#5B4E8C</color>
     <color name="status_cancelled_bg">#F8E1DF</color>
     <color name="status_cancelled_text">#B3362B</color>
+
+    <!-- Couleur principale de l'espace avocat -->
+    <color name="avocat">#1F5C4A</color>
 </resources>

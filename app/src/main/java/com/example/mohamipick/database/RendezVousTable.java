@@ -15,7 +15,7 @@ public class RendezVousTable {
 
     // JOIN : les noms viennent des tables « avocats » et « utilisateurs » (le client)
     private static final String SELECT =
-            "SELECT r.id, u.nom, r.avocat_id, a.nom, a.specialite_detail, a.telephone, "
+            "SELECT r.id, u.nom, u.telephone, r.avocat_id, a.nom, a.specialite_detail, a.telephone, "
                     + "r.type, r.date_millis, r.motif, r.statut "
                     + "FROM rendez_vous r JOIN avocats a ON a.id = r.avocat_id "
                     + "JOIN utilisateurs u ON u.id = r.client_id";
@@ -63,6 +63,16 @@ public class RendezVousTable {
         return resultat;
     }
 
+    /** Tous les rendez-vous demandés à un avocat, du plus proche au plus lointain. */
+    public List<RendezVous> getPourAvocat(int avocatId) {
+        return lire(SELECT + " WHERE r.avocat_id = " + avocatId + " ORDER BY r.date_millis");
+    }
+
+    /** L'avocat accepte la demande. */
+    public void confirmer(int id) {
+        changerStatut(id, RendezVous.Statut.CONFIRME);
+    }
+
     public void annuler(int id) {
         changerStatut(id, RendezVous.Statut.ANNULE);
     }
@@ -94,9 +104,10 @@ public class RendezVousTable {
         SQLiteDatabase db = helper.getReadableDatabase();
         Cursor c = db.rawQuery(requete, null);
         while (c.moveToNext()) {
-            liste.add(new RendezVous(c.getInt(0), c.getString(1), c.getInt(2), c.getString(3),
-                    c.getString(4), c.getString(5), RendezVous.Type.valueOf(c.getString(6)),
-                    c.getLong(7), c.getString(8), RendezVous.Statut.valueOf(c.getString(9))));
+            liste.add(new RendezVous(c.getInt(0), c.getString(1), c.getString(2), c.getInt(3),
+                    c.getString(4), c.getString(5), c.getString(6),
+                    RendezVous.Type.valueOf(c.getString(7)), c.getLong(8), c.getString(9),
+                    RendezVous.Statut.valueOf(c.getString(10))));
         }
         c.close();
         return liste;

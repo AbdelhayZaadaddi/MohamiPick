@@ -1,7 +1,7 @@
 package com.example.mohamipick.models;
 
 public class Message {
-    private final boolean envoye;        // true = envoyé par moi
+    private final boolean envoye;        // true = envoyé par le client, false = par l'avocat
     private final String texte;
     private final String documentNom;    // null si message texte
     private final long timeMillis;

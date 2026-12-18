@@ -14,6 +14,7 @@ public class RendezVous {
 
     private final int id;
     private final String clientNom;
+    private final String clientTelephone;
     private final int avocatId;
     private final String avocatNom;
     private final String specialite;
@@ -23,11 +24,12 @@ public class RendezVous {
     private final String motif;
     private final Statut statut;
 
-    public RendezVous(int id, String clientNom, int avocatId, String avocatNom, String specialite,
+    public RendezVous(int id, String clientNom, String clientTelephone, int avocatId, String avocatNom, String specialite,
                       String avocatTelephone, Type type, long dateMillis,
                       String motif, Statut statut) {
         this.id = id;
         this.clientNom = clientNom;
+        this.clientTelephone = clientTelephone;
         this.avocatId = avocatId;
         this.avocatNom = avocatNom;
         this.specialite = specialite;
@@ -40,6 +42,7 @@ public class RendezVous {
 
     public int getId() { return id; }
     public String getClientNom() { return clientNom; }
+    public String getClientTelephone() { return clientTelephone; }
     public int getAvocatId() { return avocatId; }
     public String getAvocatNom() { return avocatNom; }
     public String getSpecialite() { return specialite; }

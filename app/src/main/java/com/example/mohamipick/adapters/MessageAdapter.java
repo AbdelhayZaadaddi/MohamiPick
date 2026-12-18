@@ -20,16 +20,20 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.VH> {
     private static final int TYPE_SENT = 1;
     private static final int TYPE_RECEIVED = 2;
 
-    private final List<Message> items; // liste "vivante" du repository
+    private final List<Message> items; // liste "vivante" de la conversation
     private final SimpleDateFormat heure = new SimpleDateFormat("HH:mm", Locale.FRENCH);
 
-    public MessageAdapter(List<Message> items) {
+    private final boolean moiAvocat; // qui lit la conversation ?
+
+    public MessageAdapter(List<Message> items, boolean moiAvocat) {
         this.items = items;
+        this.moiAvocat = moiAvocat;
     }
 
     @Override
     public int getItemViewType(int position) {
-        return items.get(position).isEnvoye() ? TYPE_SENT : TYPE_RECEIVED;
+        boolean deMoi = items.get(position).isEnvoye() != moiAvocat;
+        return deMoi ? TYPE_SENT : TYPE_RECEIVED;
     }
 
     @NonNull

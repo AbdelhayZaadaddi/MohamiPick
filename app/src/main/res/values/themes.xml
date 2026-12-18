@@ -33,4 +33,10 @@
     </style>
 
     <style name="Theme.MohamiPick" parent="Base.Theme.MohamiPick" />
+
+    <!-- Un thème par rôle : seule la couleur principale change -->
+    <style name="Theme.MohamiPick.Avocat">
+        <item name="colorPrimary">@color/avocat</item>
+        <item name="colorSecondary">@color/avocat</item>
+    </style>
 </resources>
