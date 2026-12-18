@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 
 import com.example.mohamipick.activities.AccueilActivity;
+import com.example.mohamipick.activities.AdminAccueilActivity;
 import com.example.mohamipick.activities.AvocatAccueilActivity;
 import com.example.mohamipick.activities.LoginActivity;
 import com.example.mohamipick.database.UtilisateurTable;
@@ -32,8 +33,15 @@ public class Session {
     /** Connecte le compte et ouvre l'écran d'accueil de son rôle. */
     public static void connecter(Context context, Utilisateur utilisateur) {
         prefs(context).edit().putInt(CLE_ID, utilisateur.id).apply();
-        ouvrir(context, utilisateur.role == Utilisateur.Role.AVOCAT
-                ? AvocatAccueilActivity.class : AccueilActivity.class);
+        ouvrir(context, ecranAccueil(utilisateur.role));
+    }
+
+    private static Class<?> ecranAccueil(Utilisateur.Role role) {
+        switch (role) {
+            case ADMIN:  return AdminAccueilActivity.class;
+            case AVOCAT: return AvocatAccueilActivity.class;
+            default:     return AccueilActivity.class;
+        }
     }
 
     public static void deconnecter(Context context) {

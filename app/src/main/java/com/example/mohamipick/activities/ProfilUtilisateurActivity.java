@@ -59,7 +59,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
         if (moi.role != Utilisateur.Role.CLIENT) {
             findViewById(R.id.card_stats).setVisibility(View.GONE);
             findViewById(R.id.row_my_rdv).setVisibility(View.GONE);
-            if (moi.role == Utilisateur.Role.AVOCAT) couleur(R.color.avocat);
+            couleur(moi.role == Utilisateur.Role.ADMIN ? R.color.admin : R.color.avocat);
             return;
         }
         RendezVousTable table = new RendezVousTable(this);

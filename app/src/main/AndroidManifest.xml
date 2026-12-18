@@ -41,6 +41,17 @@
             android:theme="@style/Theme.MohamiPick.Avocat" />
 
         <activity
+            android:name=".activities.AdminAccueilActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MohamiPick.Admin" />
+
+        <activity
+            android:name=".activities.AjouterAdminActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MohamiPick.Admin"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".activities.ListeAvocatsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

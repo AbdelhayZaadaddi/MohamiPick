@@ -68,6 +68,11 @@ public class RendezVousTable {
         return lire(SELECT + " WHERE r.avocat_id = " + avocatId + " ORDER BY r.date_millis");
     }
 
+    /** Tous les rendez-vous (pour l'administrateur), du plus récent au plus ancien. */
+    public List<RendezVous> getTous() {
+        return lire(SELECT + " ORDER BY r.date_millis DESC");
+    }
+
     /** L'avocat accepte la demande. */
     public void confirmer(int id) {
         changerStatut(id, RendezVous.Statut.CONFIRME);

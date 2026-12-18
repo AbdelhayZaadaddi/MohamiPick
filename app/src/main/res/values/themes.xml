@@ -39,4 +39,8 @@
         <item name="colorPrimary">@color/avocat</item>
         <item name="colorSecondary">@color/avocat</item>
     </style>
+    <style name="Theme.MohamiPick.Admin">
+        <item name="colorPrimary">@color/admin</item>
+        <item name="colorSecondary">@color/admin</item>
+    </style>
 </resources>

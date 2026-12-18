@@ -37,4 +37,6 @@
 
     <!-- Couleur principale de l'espace avocat -->
     <color name="avocat">#1F5C4A</color>
+    <!-- Couleur principale de l'espace administrateur -->
+    <color name="admin">#6B2140</color>
 </resources>
