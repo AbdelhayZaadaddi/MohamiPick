@@ -21,11 +21,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 // F3 - Accueil et recherche d'avocats
 public class AccueilActivity extends AppCompatActivity {
 
-    /** Rôle de l'utilisateur, reçu depuis Login / Inscription. */
-    public static final String EXTRA_ROLE = "role";
-    public static final String ROLE_CLIENT = "client";
-    public static final String ROLE_AVOCAT = "avocat";
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

@@ -5,11 +5,15 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-/** Crée la base SQLite (les 3 tables) et ajoute les données d'exemple. */
+import com.example.mohamipick.models.Utilisateur;
+
+import java.util.Locale;
+
+/** Crée la base SQLite (les 4 tables) et ajoute les données d'exemple. */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String NOM_BASE = "mohamipick.db";
-    private static final int VERSION = 1; // à augmenter si on change les tables
+    private static final int VERSION = 2; // à augmenter si on change les tables
 
     private static DatabaseHelper instance; // une seule connexion pour toute l'application
 
@@ -27,6 +31,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     /** Appelée une seule fois, à la première ouverture de la base. */
     @Override
     public void onCreate(SQLiteDatabase db) {
+        // Un avocat a le même id que son compte dans « utilisateurs »
+        db.execSQL("CREATE TABLE utilisateurs ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "nom TEXT, "
+                + "email TEXT UNIQUE, "
+                + "telephone TEXT, "
+                + "mot_de_passe TEXT, "
+                + "role TEXT)");
+
         db.execSQL("CREATE TABLE avocats ("
                 + "id INTEGER PRIMARY KEY, "
                 + "nom TEXT, "
@@ -42,6 +55,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         db.execSQL("CREATE TABLE rendez_vous ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "client_id INTEGER, "
                 + "avocat_id INTEGER, "
                 + "type TEXT, "
                 + "date_millis INTEGER, "
@@ -56,6 +70,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "document_nom TEXT, "
                 + "time_millis INTEGER)");
 
+        // Comptes d'exemple (mots de passe dans le README)
+        ajouterCompte(db, 1, "Administrateur", "admin@mohamipick.ma", "admin123",
+                Utilisateur.Role.ADMIN);
+        ajouterCompte(db, 2, "Client Démo", "client@mohamipick.ma", "client123",
+                Utilisateur.Role.CLIENT);
         ajouterAvocats(db);
         ajouterRendezVous(db);
     }
@@ -66,6 +85,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS messages");
         db.execSQL("DROP TABLE IF EXISTS rendez_vous");
         db.execSQL("DROP TABLE IF EXISTS avocats");
+        db.execSQL("DROP TABLE IF EXISTS utilisateurs");
         onCreate(db);
     }
 
@@ -100,6 +120,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         v.put("experience", experience);
         v.put("langues", langues);
         db.insert("avocats", null, v);
+
+        // Compte de connexion de cet avocat : salma@mohamipick.ma, karim@mohamipick.ma…
+        String prenom = nom.split(" ")[1].toLowerCase(Locale.ROOT);
+        ajouterCompte(db, id, nom, prenom + "@mohamipick.ma", "avocat123", Utilisateur.Role.AVOCAT);
+    }
+
+    private void ajouterCompte(SQLiteDatabase db, int id, String nom, String email,
+                               String motDePasse, Utilisateur.Role role) {
+        ContentValues v = UtilisateurTable.valeurs(nom, email, "+212600000000", motDePasse, role);
+        v.put("id", id);
+        db.insert("utilisateurs", null, v);
     }
 
     private void ajouterRendezVous(SQLiteDatabase db) {
@@ -115,6 +146,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private void ajouterUnRendezVous(SQLiteDatabase db, int avocatId, String type, long date,
                                      String motif, String statut) {
         ContentValues v = new ContentValues();
+        v.put("client_id", 2); // le client démo
         v.put("avocat_id", avocatId);
         v.put("type", type);
         v.put("date_millis", date);

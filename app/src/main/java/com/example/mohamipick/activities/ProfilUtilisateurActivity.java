@@ -1,6 +1,7 @@
 package com.example.mohamipick.activities;
 
 import com.example.mohamipick.R;
+import com.example.mohamipick.session.Session;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -31,10 +32,6 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
                 startActivity(new Intent(this, MesRendezVousActivity.class)));
 
         // « Se déconnecter » -> Login, en vidant la pile d'écrans
-        findViewById(R.id.row_logout).setOnClickListener(v -> {
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-        });
+        findViewById(R.id.row_logout).setOnClickListener(v -> Session.deconnecter(this));
     }
 }

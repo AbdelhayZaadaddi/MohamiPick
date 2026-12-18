@@ -53,4 +53,13 @@
         <item quantity="many">%d avocats trouvés</item>
         <item quantity="other">%d avocats trouvés</item>
     </plurals>
+
+    <string-array name="specialites">
+        <item>@string/spec_famille</item>
+        <item>@string/spec_penal</item>
+        <item>@string/spec_affaires</item>
+        <item>@string/spec_travail</item>
+        <item>@string/spec_immobilier</item>
+        <item>@string/spec_fiscal</item>
+    </string-array>
 </resources>

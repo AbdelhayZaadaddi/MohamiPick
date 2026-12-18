@@ -37,33 +37,11 @@
             android:textColor="@color/text_secondary"
             android:textSize="@dimen/text_body_small" />
 
-        <!-- ===== Client / Avocat switch ===== -->
-        <RadioGroup
-            android:id="@+id/roleGroup"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="28dp"
-            android:background="@drawable/bg_segment"
-            android:checkedButton="@+id/tabClient"
-            android:orientation="horizontal"
-            android:padding="4dp">
-
-            <RadioButton
-                android:id="@+id/tabClient"
-                style="@style/SegmentOption"
-                android:text="@string/role_client" />
-
-            <RadioButton
-                android:id="@+id/tabLawyer"
-                style="@style/SegmentOption"
-                android:text="@string/role_lawyer" />
-        </RadioGroup>
-
         <!-- ===== Inputs card (e-mail + password) ===== -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="28dp"
             android:background="@drawable/bg_input_card"
             android:orientation="vertical">
 

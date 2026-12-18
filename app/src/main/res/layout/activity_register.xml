@@ -212,6 +212,57 @@
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
+        <!-- ===== Champs en plus pour un avocat ===== -->
+        <LinearLayout
+            android:id="@+id/champsAvocat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input_card"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <Spinner
+                android:id="@+id/spinnerSpecialite"
+                android:layout_width="match_parent"
+                android:layout_height="56dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/border_width"
+                android:background="@color/border" />
+            <EditText
+                android:id="@+id/inputVille"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@null"
+                android:hint="Ville"
+                android:importantForAutofill="no"
+                android:inputType="textCapWords"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="@dimen/text_body" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/border_width"
+                android:background="@color/border" />
+            <EditText
+                android:id="@+id/inputPrix"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@null"
+                android:hint="Tarif par consultation (DH)"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="@dimen/text_body" />
+        </LinearLayout>
+
         <!-- ===== Main button ===== -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRegister"

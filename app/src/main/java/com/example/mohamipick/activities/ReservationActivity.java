@@ -2,6 +2,7 @@
 package com.example.mohamipick.activities;
 
 import com.example.mohamipick.R;
+import com.example.mohamipick.session.Session;
 import com.example.mohamipick.database.RendezVousTable;
 import com.example.mohamipick.models.RendezVous;
 import android.app.DatePickerDialog;
@@ -144,7 +145,7 @@ public class ReservationActivity extends AppCompatActivity {
         }
 
         int rdvId = new RendezVousTable(this).ajouter(
-                avocatId, type, dateRdv.getTimeInMillis(), motif);
+                Session.getId(this), avocatId, type, dateRdv.getTimeInMillis(), motif);
 
         Intent confirmation = new Intent(
                 ReservationActivity.this,

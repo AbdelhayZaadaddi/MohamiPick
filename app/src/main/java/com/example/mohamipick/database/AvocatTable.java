@@ -1,5 +1,6 @@
 package com.example.mohamipick.database;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -9,7 +10,7 @@ import com.example.mohamipick.models.Avocat;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lecture de la table « avocats ». */
+/** Lecture et écriture de la table « avocats ». */
 public class AvocatTable {
 
     private final DatabaseHelper helper;
@@ -30,5 +31,23 @@ public class AvocatTable {
         }
         c.close();
         return liste;
+    }
+
+    /** Fiche d'un avocat qui vient de s'inscrire (id = id de son compte). */
+    public void ajouter(int id, String nom, String specialite, String ville, String prix,
+                        String telephone) {
+        ContentValues v = new ContentValues();
+        v.put("id", id);
+        v.put("nom", nom);
+        v.put("specialite", specialite);
+        v.put("specialite_detail", "Spécialité : " + specialite);
+        v.put("ville", ville);
+        v.put("note", 0);
+        v.put("nb_avis", 0);
+        v.put("prix", prix + " DH");
+        v.put("telephone", telephone);
+        v.put("experience", "Non renseignée");
+        v.put("langues", "Arabe, Français");
+        helper.getWritableDatabase().insert("avocats", null, v);
     }
 }

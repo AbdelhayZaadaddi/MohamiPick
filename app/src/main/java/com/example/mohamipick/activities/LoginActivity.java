@@ -1,9 +1,13 @@
 package com.example.mohamipick.activities;
 
 import com.example.mohamipick.R;
+import com.example.mohamipick.database.UtilisateurTable;
+import com.example.mohamipick.models.Utilisateur;
+import com.example.mohamipick.session.Session;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.RadioGroup;
+import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +21,15 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Déjà connecté : on va directement à l'accueil
+        Utilisateur connecte = Session.getUtilisateur(this);
+        if (connecte != null) {
+            Session.connecter(this, connecte);
+            finish();
+            return;
+        }
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -25,17 +38,18 @@ public class LoginActivity extends AppCompatActivity {
             return insets;
         });
 
-        RadioGroup roleGroup = findViewById(R.id.roleGroup);
+        EditText inputEmail = findViewById(R.id.inputEmail);
+        EditText inputPassword = findViewById(R.id.inputPassword);
 
-        // « Se connecter » -> Accueil (pas encore de vérification des identifiants)
+        // « Se connecter » : le rôle vient du compte, pas d'un choix à l'écran
         findViewById(R.id.btnLogin).setOnClickListener(v -> {
-            boolean isLawyer = roleGroup.getCheckedRadioButtonId() == R.id.tabLawyer;
-            Intent intent = new Intent(this, AccueilActivity.class);
-            intent.putExtra(AccueilActivity.EXTRA_ROLE,
-                    isLawyer ? AccueilActivity.ROLE_AVOCAT : AccueilActivity.ROLE_CLIENT);
-            // Vide la pile : le bouton Retour ne revient pas au login
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
+            Utilisateur utilisateur = new UtilisateurTable(this).connecter(
+                    inputEmail.getText().toString(), inputPassword.getText().toString());
+            if (utilisateur == null) {
+                Toast.makeText(this, "E-mail ou mot de passe incorrect", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Session.connecter(this, utilisateur);
         });
 
         // « Créer un compte » -> Inscription

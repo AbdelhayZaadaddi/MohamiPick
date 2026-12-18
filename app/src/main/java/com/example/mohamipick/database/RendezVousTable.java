@@ -27,8 +27,9 @@ public class RendezVousTable {
     }
 
     /** Enregistre un nouveau rendez-vous et retourne son identifiant. */
-    public int ajouter(int avocatId, RendezVous.Type type, long dateMillis, String motif) {
+    public int ajouter(int clientId, int avocatId, RendezVous.Type type, long dateMillis, String motif) {
         ContentValues v = new ContentValues();
+        v.put("client_id", clientId);
         v.put("avocat_id", avocatId);
         v.put("type", type.name());
         v.put("date_millis", dateMillis);
