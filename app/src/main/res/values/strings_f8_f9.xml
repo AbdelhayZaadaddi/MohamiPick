@@ -21,6 +21,10 @@
     <string name="pref_notif_msg_desc">Être alerté quand un avocat répond</string>
     <string name="pref_language">Langue</string>
     <string name="btn_my_rdv">Mes rendez-vous</string>
+    <string name="btn_change_password">Changer le mot de passe</string>
+    <string name="hint_old_password">Mot de passe actuel</string>
+    <string name="hint_new_password">Nouveau mot de passe</string>
+    <string name="hint_confirm_new_password">Confirmer le nouveau mot de passe</string>
     <string name="btn_logout">Se déconnecter</string>
     <string name="btn_delete_account">Supprimer mon compte</string>
     <string name="profil_saved">Profil mis à jour ✓</string>

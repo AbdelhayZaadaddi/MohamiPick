@@ -40,6 +40,19 @@
                     android:src="@drawable/ic_arrow_back"
                     app:tint="@color/white" />
 
+                <!-- Accès direct au changement de mot de passe, sans descendre -->
+                <ImageButton
+                    android:id="@+id/btn_password"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_glass"
+                    android:contentDescription="@string/btn_change_password"
+                    android:src="@drawable/ic_lock"
+                    app:tint="@color/white" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -365,6 +378,14 @@
                 <LinearLayout android:id="@+id/row_my_rdv" style="@style/ProfileRow" android:background="?attr/selectableItemBackground">
                     <ImageView style="@style/ProfileRowIcon" android:src="@drawable/ic_videocam" app:tint="@color/navy_dark" />
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/btn_my_rdv" android:textColor="@color/text_primary" android:textSize="@dimen/text_body" android:textStyle="bold" />
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_arrow_forward" app:tint="@color/text_secondary" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="68dp" android:background="@color/border" />
+
+                <LinearLayout android:id="@+id/row_password" style="@style/ProfileRow" android:background="?attr/selectableItemBackground">
+                    <ImageView style="@style/ProfileRowIcon" android:src="@drawable/ic_lock" app:tint="@color/navy_dark" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/btn_change_password" android:textColor="@color/text_primary" android:textSize="@dimen/text_body" android:textStyle="bold" />
                     <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_arrow_forward" app:tint="@color/text_secondary" />
                 </LinearLayout>
 

@@ -9,11 +9,11 @@ import com.example.mohamipick.models.Utilisateur;
 
 import java.util.Locale;
 
-/** Crée la base SQLite (les 4 tables) et ajoute les données d'exemple. */
+/** Crée la base SQLite (les 5 tables) et ajoute les données d'exemple. */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String NOM_BASE = "mohamipick.db";
-    private static final int VERSION = 2; // à augmenter si on change les tables
+    private static final int VERSION = 3; // à augmenter si on change les tables
 
     private static DatabaseHelper instance; // une seule connexion pour toute l'application
 
@@ -70,6 +70,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "document_nom TEXT, "
                 + "time_millis INTEGER)");
 
+        creerTableAvis(db);
+
         // Comptes d'exemple (mots de passe dans le README)
         ajouterCompte(db, 1, "Administrateur", "admin@mohamipick.ma", "admin123",
                 Utilisateur.Role.ADMIN);
@@ -79,9 +81,31 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ajouterRendezVous(db);
     }
 
-    /** Appelée quand VERSION augmente : on recrée tout (les données sont effacées). */
+    /** Avis des clients (F8). UNIQUE : un seul avis par rendez-vous. */
+    private void creerTableAvis(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE avis ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "rdv_id INTEGER UNIQUE, "
+                + "client_id INTEGER, "
+                + "avocat_id INTEGER, "
+                + "note INTEGER, "
+                + "points TEXT, "
+                + "commentaire TEXT, "
+                + "anonyme INTEGER, "
+                + "date_millis INTEGER)");
+    }
+
+    /**
+     * Appelée quand VERSION augmente. De 2 à 3, on ajoute seulement la table « avis » ;
+     * sinon on recrée tout (les données sont effacées).
+     */
     @Override
     public void onUpgrade(SQLiteDatabase db, int ancienneVersion, int nouvelleVersion) {
+        if (ancienneVersion == 2) {
+            creerTableAvis(db);
+            return;
+        }
+        db.execSQL("DROP TABLE IF EXISTS avis");
         db.execSQL("DROP TABLE IF EXISTS messages");
         db.execSQL("DROP TABLE IF EXISTS rendez_vous");
         db.execSQL("DROP TABLE IF EXISTS avocats");
