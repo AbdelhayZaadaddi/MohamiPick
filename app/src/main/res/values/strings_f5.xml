@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- F5 : Réservation -->
+    <string name="resa_title">Réserver un rendez-vous</string>
+    <string name="resa_type">Type de consultation</string>
+    <string name="resa_type_cabinet">Au cabinet</string>
+    <string name="resa_type_appel">Appel téléphonique</string>
+    <string name="resa_type_visio">Visioconférence</string>
+    <string name="resa_date">Date</string>
+    <string name="resa_creneaux">Créneaux libres</string>
+    <string name="resa_aucun_creneau">Aucun créneau libre ce jour. Horaires : %1$s</string>
+    <string name="resa_motif">Motif de consultation</string>
+    <string name="resa_motif_hint">Expliquez brièvement votre problème</string>
+    <string name="resa_choisir_type">Choisissez le type de consultation</string>
+    <string name="resa_choisir_creneau">Choisissez un créneau</string>
+    <string name="resa_saisir_motif">Veuillez saisir le motif de consultation</string>
+    <string name="resa_creneau_indisponible">Ce créneau n\'est plus disponible, choisissez-en un autre</string>
+    <string name="btn_confirmer_resa">Confirmer la réservation</string>
+
+    <!-- F5 : Confirmation -->
+    <string name="confirmation_title">Réservation enregistrée !</string>
+    <string name="confirmation_message">L\'avocat doit encore accepter votre demande.</string>
+    <string name="confirmation_avocat">Avocat : %1$s</string>
+    <string name="confirmation_date">Date : %1$s</string>
+    <string name="confirmation_type">Type : %1$s</string>
+    <string name="confirmation_motif">Motif : %1$s</string>
+    <string name="confirmation_statut">Statut : En attente de confirmation</string>
+    <string name="confirmation_introuvable">Rendez-vous introuvable</string>
+    <string name="btn_voir_mes_rdv">Voir mes rendez-vous</string>
+</resources>

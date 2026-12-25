@@ -9,6 +9,7 @@ import android.database.sqlite.SQLiteDatabase;
 import com.example.mohamipick.models.RendezVous;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 /** Lecture et écriture de la table « rendez_vous ». */
@@ -51,6 +52,25 @@ public class RendezVousTable {
         } finally {
             db.endTransaction();
         }
+    }
+
+    /** Créneaux encore libres d'un avocat pour un jour donné (heures de début, en millisecondes). */
+    public List<Long> getCreneauxLibres(int avocatId, Calendar jour) {
+        SQLiteDatabase db = helper.getReadableDatabase();
+        List<Long> libres = new ArrayList<>();
+        Calendar c = (Calendar) jour.clone();
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        for (int heure = 0; heure < 24; heure++) {
+            c.set(Calendar.HOUR_OF_DAY, heure);
+            long debut = c.getTimeInMillis();
+            if (RendezVous.isCreneauOuvert(c) && debut > System.currentTimeMillis()
+                    && !isOccupe(db, avocatId, debut)) {
+                libres.add(debut);
+            }
+        }
+        return libres;
     }
 
     /** Vrai si un rendez-vous actif de l'avocat chevauche celui qui commencerait à dateMillis. */
