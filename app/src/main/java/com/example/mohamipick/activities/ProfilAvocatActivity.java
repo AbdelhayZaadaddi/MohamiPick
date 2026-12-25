@@ -1,10 +1,12 @@
 package com.example.mohamipick.activities;
 
 import com.example.mohamipick.R;
+import com.example.mohamipick.models.RendezVous;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -18,7 +20,6 @@ public class ProfilAvocatActivity extends AppCompatActivity {
     public static final String EXTRA_PRIX = "avocat_prix";
     public static final String EXTRA_LANGUES = "avocat_langues";
     public static final String EXTRA_AVIS = "avocat_avis";
-    public static final String EXTRA_DISPONIBILITE = "avocat_disponibilite";
 
     private int avocatId;
     private String nom;
@@ -33,17 +34,20 @@ public class ProfilAvocatActivity extends AppCompatActivity {
 
         Intent intent = getIntent();
 
-        avocatId = intent.getIntExtra(EXTRA_AVOCAT_ID, 11);
-        nom = getExtra(intent, EXTRA_NOM, "Me Salma Benjelloun");
-        specialite = getExtra(intent, EXTRA_SPECIALITE, "Droit de la famille");
-        telephone = getExtra(intent, EXTRA_TELEPHONE, "+212600000001");
-        prix = getExtra(intent, EXTRA_PRIX, "300 DH");
+        avocatId = intent.getIntExtra(EXTRA_AVOCAT_ID, -1);
+        nom = intent.getStringExtra(EXTRA_NOM);
+        if (avocatId == -1 || nom == null) {
+            Toast.makeText(this, "Avocat introuvable", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        specialite = getExtra(intent, EXTRA_SPECIALITE);
+        telephone = getExtra(intent, EXTRA_TELEPHONE);
+        prix = getExtra(intent, EXTRA_PRIX);
 
-        String experience = getExtra(intent, EXTRA_EXPERIENCE, "8 ans");
-        String langues = getExtra(intent, EXTRA_LANGUES, "Arabe, Français, Anglais");
-        String avis = getExtra(intent, EXTRA_AVIS, "4.8/5 - 35 avis");
-        String disponibilite = getExtra(intent, EXTRA_DISPONIBILITE,
-                "Du lundi au vendredi");
+        String experience = getExtra(intent, EXTRA_EXPERIENCE);
+        String langues = getExtra(intent, EXTRA_LANGUES);
+        String avis = getExtra(intent, EXTRA_AVIS);
 
         TextView tvNom = findViewById(R.id.tv_nom_avocat);
         TextView tvSpecialite = findViewById(R.id.tv_specialite);
@@ -59,7 +63,7 @@ public class ProfilAvocatActivity extends AppCompatActivity {
         tvPrix.setText("Prix : " + prix);
         tvLangues.setText("Langues : " + langues);
         tvAvis.setText("Avis clients : " + avis);
-        tvDisponibilite.setText("Disponibilité : " + disponibilite);
+        tvDisponibilite.setText("Disponibilité : " + RendezVous.HORAIRES);
 
         Button btnReserver = findViewById(R.id.btn_reserver);
         btnReserver.setOnClickListener(v -> {
@@ -80,9 +84,9 @@ public class ProfilAvocatActivity extends AppCompatActivity {
         findViewById(R.id.btn_retour).setOnClickListener(v -> finish());
     }
 
-    private String getExtra(Intent intent, String key, String valeurDefaut) {
+    private String getExtra(Intent intent, String key) {
         String valeur = intent.getStringExtra(key);
         return valeur == null || valeur.trim().isEmpty()
-                ? valeurDefaut : valeur;
+                ? "Non renseigné" : valeur;
     }
 }

@@ -15,6 +15,7 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.text.SimpleDateFormat;
@@ -22,6 +23,8 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public class ReservationActivity extends AppCompatActivity {
+
+    private static final String CLE_DATE = "date";
 
     private int avocatId;
 
@@ -39,7 +42,12 @@ public class ReservationActivity extends AppCompatActivity {
         Intent intent = getIntent();
 
         avocatId = intent.getIntExtra(
-                ProfilAvocatActivity.EXTRA_AVOCAT_ID, 11);
+                ProfilAvocatActivity.EXTRA_AVOCAT_ID, -1);
+        if (avocatId == -1) {
+            Toast.makeText(this, "Avocat introuvable", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         tvDate = findViewById(R.id.tv_date);
         tvHeure = findViewById(R.id.tv_heure);
@@ -51,6 +59,14 @@ public class ReservationActivity extends AppCompatActivity {
         dateRdv.set(Calendar.HOUR_OF_DAY, 10);
         dateRdv.set(Calendar.MINUTE, 0);
         dateRdv.set(Calendar.SECOND, 0);
+        dateRdv.set(Calendar.MILLISECOND, 0);
+        // Demain est un samedi ou un dimanche : on propose le lundi
+        while (!RendezVous.isCreneauOuvert(dateRdv)) dateRdv.add(Calendar.DAY_OF_MONTH, 1);
+
+        // Après une rotation de l'écran, on garde la date et l'heure choisies
+        if (savedInstanceState != null) {
+            dateRdv.setTimeInMillis(savedInstanceState.getLong(CLE_DATE));
+        }
 
         afficherDate();
         afficherHeure();
@@ -61,6 +77,12 @@ public class ReservationActivity extends AppCompatActivity {
         findViewById(R.id.btn_confirmer).setOnClickListener(v -> confirmer());
 
         findViewById(R.id.btn_retour).setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (dateRdv != null) outState.putLong(CLE_DATE, dateRdv.getTimeInMillis());
     }
 
     private void choisirDate() {
@@ -117,6 +139,13 @@ public class ReservationActivity extends AppCompatActivity {
             return;
         }
 
+        if (!RendezVous.isCreneauOuvert(dateRdv)) {
+            Toast.makeText(this,
+                    RendezVous.HORAIRES + ", à l'heure pile (ex. 10:00)",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
         String motif = etMotif.getText().toString().trim();
 
         if (motif.isEmpty()) {
@@ -146,6 +175,13 @@ public class ReservationActivity extends AppCompatActivity {
 
         int rdvId = new RendezVousTable(this).ajouter(
                 Session.getId(this), avocatId, type, dateRdv.getTimeInMillis(), motif);
+
+        if (rdvId == -1) {
+            Toast.makeText(this,
+                    "Ce créneau n'est pas disponible, choisissez-en un autre",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
 
         Intent confirmation = new Intent(
                 ReservationActivity.this,

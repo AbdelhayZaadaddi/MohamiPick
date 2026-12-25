@@ -3,6 +3,7 @@ package com.example.mohamipick.database;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 
 import com.example.mohamipick.models.RendezVous;
@@ -26,7 +27,10 @@ public class RendezVousTable {
         helper = DatabaseHelper.getInstance(context);
     }
 
-    /** Enregistre un nouveau rendez-vous et retourne son identifiant. */
+    /**
+     * Enregistre un nouveau rendez-vous et retourne son identifiant,
+     * ou -1 si l'avocat a déjà un rendez-vous (en attente ou confirmé) à ce moment.
+     */
     public int ajouter(int clientId, int avocatId, RendezVous.Type type, long dateMillis, String motif) {
         ContentValues v = new ContentValues();
         v.put("client_id", clientId);
@@ -35,7 +39,29 @@ public class RendezVousTable {
         v.put("date_millis", dateMillis);
         v.put("motif", motif);
         v.put("statut", RendezVous.Statut.EN_ATTENTE.name());
-        return (int) helper.getWritableDatabase().insert("rendez_vous", null, v);
+
+        SQLiteDatabase db = helper.getWritableDatabase();
+        // Transaction : personne ne peut prendre le créneau entre la vérification et l'ajout
+        db.beginTransaction();
+        try {
+            if (isOccupe(db, avocatId, dateMillis)) return -1;
+            int id = (int) db.insert("rendez_vous", null, v);
+            db.setTransactionSuccessful();
+            return id;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    /** Vrai si un rendez-vous actif de l'avocat chevauche celui qui commencerait à dateMillis. */
+    private boolean isOccupe(SQLiteDatabase db, int avocatId, long dateMillis) {
+        return DatabaseUtils.queryNumEntries(db, "rendez_vous",
+                "avocat_id = ? AND date_millis > ? AND date_millis < ? AND statut IN (?, ?)",
+                new String[]{String.valueOf(avocatId),
+                        String.valueOf(dateMillis - RendezVous.DUREE_MILLIS),
+                        String.valueOf(dateMillis + RendezVous.DUREE_MILLIS),
+                        RendezVous.Statut.EN_ATTENTE.name(),
+                        RendezVous.Statut.CONFIRME.name()}) > 0;
     }
 
     public RendezVous getById(int id) {
