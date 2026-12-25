@@ -13,6 +13,9 @@ import java.util.List;
 /** Lecture et écriture de la table « avocats ». */
 public class AvocatTable {
 
+    private static final String SELECT = "SELECT id, nom, specialite, specialite_detail, ville, "
+            + "note, nb_avis, prix, telephone, experience, langues FROM avocats";
+
     private final DatabaseHelper helper;
 
     public AvocatTable(Context context) {
@@ -20,10 +23,19 @@ public class AvocatTable {
     }
 
     public List<Avocat> getTous() {
+        return lire(SELECT + " ORDER BY id");
+    }
+
+    /** Un avocat, ou null s'il n'existe pas (ou plus). */
+    public Avocat getById(int id) {
+        List<Avocat> liste = lire(SELECT + " WHERE id = " + id);
+        return liste.isEmpty() ? null : liste.get(0);
+    }
+
+    private List<Avocat> lire(String requete) {
         List<Avocat> liste = new ArrayList<>();
         SQLiteDatabase db = helper.getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT id, nom, specialite, specialite_detail, ville, note, "
-                + "nb_avis, prix, telephone, experience, langues FROM avocats ORDER BY id", null);
+        Cursor c = db.rawQuery(requete, null);
         while (c.moveToNext()) {
             liste.add(new Avocat(c.getInt(0), c.getString(1), c.getString(2), c.getString(3),
                     c.getString(4), c.getDouble(5), c.getInt(6), c.getString(7),

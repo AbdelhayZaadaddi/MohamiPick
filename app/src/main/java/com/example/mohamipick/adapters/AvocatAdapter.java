@@ -55,13 +55,6 @@ public class AvocatAdapter extends RecyclerView.Adapter<AvocatAdapter.Holder> {
     private static void ouvrirProfil(Context context, Avocat a) {
         Intent i = new Intent(context, ProfilAvocatActivity.class);
         i.putExtra(ProfilAvocatActivity.EXTRA_AVOCAT_ID, a.id);
-        i.putExtra(ProfilAvocatActivity.EXTRA_NOM, a.nom);
-        i.putExtra(ProfilAvocatActivity.EXTRA_SPECIALITE, a.specialiteDetail);
-        i.putExtra(ProfilAvocatActivity.EXTRA_TELEPHONE, a.telephone);
-        i.putExtra(ProfilAvocatActivity.EXTRA_EXPERIENCE, a.experience);
-        i.putExtra(ProfilAvocatActivity.EXTRA_PRIX, a.prix);
-        i.putExtra(ProfilAvocatActivity.EXTRA_LANGUES, a.langues);
-        i.putExtra(ProfilAvocatActivity.EXTRA_AVIS, a.getNoteTexte() + "/5 - " + a.nbAvis + " avis");
         context.startActivity(i);
     }
 
