@@ -2,6 +2,7 @@
 <resources>
     <!-- F4 : Profil d'un avocat -->
     <string name="profil_avocat_title">Profil de l\'avocat</string>
+    <string name="profil_avocat_photo">Photo de %1$s</string>
     <string name="profil_avocat_experience">Expérience : %1$s</string>
     <string name="profil_avocat_prix">Tarif : %1$s / consultation</string>
     <string name="profil_avocat_langues">Langues : %1$s</string>

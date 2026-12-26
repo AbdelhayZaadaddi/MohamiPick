@@ -7,6 +7,8 @@ import com.example.mohamipick.models.Avocat;
 import com.example.mohamipick.models.RendezVous;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -43,6 +45,7 @@ public class ProfilAvocatActivity extends AppCompatActivity {
         }
 
         texte(R.id.tv_initiales, avocat.getInitiales());
+        afficherPhoto(avocat);
         texte(R.id.tv_nom_avocat, avocat.nom);
         texte(R.id.tv_specialite, avocat.specialiteDetail);
         texte(R.id.tv_experience, getString(R.string.profil_avocat_experience, avocat.experience));
@@ -60,6 +63,31 @@ public class ProfilAvocatActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ReservationActivity.class)
                         .putExtra(EXTRA_AVOCAT_ID, avocat.id)
                         .putExtra(EXTRA_PRIX, avocat.prix)));
+    }
+
+    /** Remplace les initiales par la photo, si l'avocat en a une. */
+    private void afficherPhoto(Avocat avocat) {
+        int photo = photo(avocat.id);
+        if (photo == 0) return;
+        ImageView vue = findViewById(R.id.iv_photo);
+        vue.setImageResource(photo);
+        vue.setContentDescription(getString(R.string.profil_avocat_photo, avocat.nom));
+        vue.setVisibility(View.VISIBLE);
+        findViewById(R.id.tv_initiales).setVisibility(View.GONE);
+    }
+
+    // shortcut: photos des avocats d'exemple seulement (id de DatabaseHelper),
+    // à remplacer quand un avocat pourra enregistrer sa propre photo
+    private static int photo(int avocatId) {
+        switch (avocatId) {
+            case 11: return R.drawable.photo_salma;
+            case 12: return R.drawable.photo_karim;
+            case 13: return R.drawable.photo_yasmine;
+            case 14: return R.drawable.photo_omar;
+            case 15: return R.drawable.photo_nadia;
+            case 16: return R.drawable.photo_hamza;
+            default: return 0;
+        }
     }
 
     private void texte(int champ, String valeur) {

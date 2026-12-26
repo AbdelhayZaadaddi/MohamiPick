@@ -65,10 +65,19 @@
                     android:orientation="horizontal"
                     android:padding="18dp">
 
+                    <!-- Photo de l'avocat ; sans photo, ses initiales la remplacent -->
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/iv_photo"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+
                     <TextView
                         android:id="@+id/tv_initiales"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
                         android:background="@drawable/bg_avatar_large"
                         android:fontFamily="serif"
                         android:gravity="center"
