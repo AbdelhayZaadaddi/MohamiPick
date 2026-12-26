@@ -1,11 +1,13 @@
 package com.example.mohamipick.activities;
-
+package com.example.mohamipick.activities;
 import com.example.mohamipick.R;
 import com.example.mohamipick.database.AvisTable;
 import com.example.mohamipick.database.AvocatTable;
+import com.example.mohamipick.database.PhotoAvocat;
 import com.example.mohamipick.models.Avocat;
 import com.example.mohamipick.models.RendezVous;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -68,18 +70,31 @@ public class ProfilAvocatActivity extends AppCompatActivity {
 
     /** Remplace les initiales par la photo, si l'avocat en a une. */
     private void afficherPhoto(Avocat avocat) {
-        int photo = photo(avocat.id);
-        if (photo == 0) return;
         ImageView vue = findViewById(R.id.iv_photo);
-        vue.setImageResource(photo);
+        if (!chargerPhoto(vue, avocat.id)) return;
         vue.setContentDescription(getString(R.string.profil_avocat_photo, avocat.nom));
         vue.setVisibility(View.VISIBLE);
         findViewById(R.id.tv_initiales).setVisibility(View.GONE);
     }
 
-    /** Image de l'avocat, ou 0 s'il n'en a pas. */
-    // shortcut: photos des avocats d'exemple seulement (id de DatabaseHelper),
-    // à remplacer quand un avocat pourra enregistrer sa propre photo
+
+    /**
+     * Met dans la vue la photo choisie par l'avocat (F9), sinon celle de l'avocat d'exemple.
+     * Retourne false s'il n'y a pas de photo. Aussi utilisé par ProfilUtilisateurActivity.
+     */
+    static boolean chargerPhoto(ImageView vue, int avocatId) {
+        Bitmap choisie = PhotoAvocat.lire(vue.getContext(), avocatId);
+        if (choisie != null) {
+            vue.setImageBitmap(choisie);
+            return true;
+        }
+        int exemple = photo(avocatId);
+        if (exemple == 0) return false;
+        vue.setImageResource(exemple);
+        return true;
+    }
+
+    
     private static int photo(int avocatId) {
         switch (avocatId) {
             case 11: return R.drawable.photo_salma;
