@@ -1,5 +1,5 @@
 package com.example.mohamipick.activities;
-package com.example.mohamipick.activities;
+
 import com.example.mohamipick.R;
 import com.example.mohamipick.database.AvisTable;
 import com.example.mohamipick.database.AvocatTable;
