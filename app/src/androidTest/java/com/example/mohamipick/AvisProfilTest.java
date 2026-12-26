@@ -9,6 +9,9 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.net.Uri;
 import android.app.Instrumentation;
 import android.graphics.Rect;
 import android.os.SystemClock;
@@ -17,6 +20,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.inspector.WindowInspector;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.test.core.app.ActivityScenario;
@@ -24,9 +28,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.mohamipick.activities.AvisActivity;
+import com.example.mohamipick.activities.ProfilAvocatActivity;
 import com.example.mohamipick.activities.ProfilUtilisateurActivity;
 import com.example.mohamipick.database.AvisTable;
 import com.example.mohamipick.database.AvocatTable;
+import com.example.mohamipick.database.PhotoAvocat;
 import com.example.mohamipick.database.RendezVousTable;
 import com.example.mohamipick.database.UtilisateurTable;
 import com.example.mohamipick.models.Avis;
@@ -41,6 +47,11 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 
 /** Teste F8 (avis) et F9 (profil) avec un client et un avocat créés puis supprimés par le test. */
 @RunWith(AndroidJUnit4.class)
@@ -77,6 +88,7 @@ public class AvisProfilTest {
 
     @After
     public void nettoyer() {
+        PhotoAvocat.supprimer(context, avocatId);
         for (int id : new int[]{clientId, avocatId}) {
             Utilisateur u = utilisateurs.getById(id);
             if (u != null) utilisateurs.supprimer(u);
@@ -160,6 +172,89 @@ public class AvisProfilTest {
         }
         assertEquals("Nouveau Nom", utilisateurs.getById(clientId).nom);
         assertEquals("0612345678", utilisateurs.getById(clientId).telephone);
+    }
+
+    @Test
+    public void f9_ficheAvocat() {
+        // Un client ne voit ni la fiche ni le bouton photo
+        try (ActivityScenario<ProfilUtilisateurActivity> ecran =
+                     ActivityScenario.launch(ProfilUtilisateurActivity.class)) {
+            ecran.onActivity(a -> {
+                assertEquals(View.GONE, a.findViewById(R.id.layout_avocat).getVisibility());
+                assertEquals(View.GONE, a.findViewById(R.id.btn_photo).getVisibility());
+            });
+        }
+
+        session.edit().putInt("utilisateur_id", avocatId).commit();
+        try (ActivityScenario<ProfilUtilisateurActivity> ecran =
+                     ActivityScenario.launch(ProfilUtilisateurActivity.class)) {
+            ecran.onActivity(a -> {
+                EditText prix = a.findViewById(R.id.et_price);
+                Spinner specialite = a.findViewById(R.id.sp_specialite);
+                assertEquals("100", texte(prix));
+                assertEquals("Famille", specialite.getSelectedItem());
+                assertFalse(prix.isEnabled());
+
+                a.findViewById(R.id.btn_edit).performClick();
+                assertTrue(prix.isEnabled());
+                specialite.setSelection(1); // Pénal
+                ((EditText) a.findViewById(R.id.et_city)).setText("Fès");
+                ((EditText) a.findViewById(R.id.et_experience)).setText("7");
+                ((EditText) a.findViewById(R.id.et_languages)).setText("Arabe, Anglais");
+
+                prix.setText("0"); // refusé : rien n'est enregistré
+                a.findViewById(R.id.btn_save).performClick();
+                assertNotNull(((TextInputLayout) a.findViewById(R.id.til_price)).getError());
+                assertEquals("Rabat", avocat().ville);
+
+                prix.setText("450");
+            });
+            ecran.recreate(); // rotation : les valeurs saisies restent
+            ecran.onActivity(a -> {
+                assertEquals("450", texte(a.findViewById(R.id.et_price)));
+                a.findViewById(R.id.btn_save).performClick();
+                assertFalse(a.findViewById(R.id.et_price).isEnabled());
+            });
+        }
+        Avocat fiche = avocat();
+        assertEquals("Pénal", fiche.specialite);
+        assertEquals("Spécialité : Pénal", fiche.specialiteDetail);
+        assertEquals("Fès", fiche.ville);
+        assertEquals("450 DH", fiche.prix);
+        assertEquals("7 ans", fiche.experience);
+        assertEquals("Arabe, Anglais", fiche.langues);
+    }
+
+    @Test
+    public void f9_photoAvocat() throws IOException {
+        File image = new File(context.getCacheDir(), "test_photo.png");
+        Bitmap bleu = Bitmap.createBitmap(3000, 1500, Bitmap.Config.ARGB_8888);
+        bleu.eraseColor(Color.BLUE);
+        try (OutputStream sortie = new FileOutputStream(image)) {
+            bleu.compress(Bitmap.CompressFormat.PNG, 100, sortie);
+        }
+        assertFalse(PhotoAvocat.enregistrer(context, avocatId,
+                Uri.fromFile(new File(context.getCacheDir(), "absente.png"))));
+        assertNull(PhotoAvocat.lire(context, avocatId));
+        assertTrue(PhotoAvocat.enregistrer(context, avocatId, Uri.fromFile(image)));
+        assertTrue(PhotoAvocat.lire(context, avocatId).getWidth() < 1100); // réduite
+        image.delete();
+
+        // Visible dans « Mon profil » (F9) et sur le profil public (F4)
+        session.edit().putInt("utilisateur_id", avocatId).commit();
+        try (ActivityScenario<ProfilUtilisateurActivity> ecran =
+                     ActivityScenario.launch(ProfilUtilisateurActivity.class)) {
+            ecran.onActivity(a -> {
+                assertEquals(View.VISIBLE, a.findViewById(R.id.btn_photo).getVisibility());
+                assertEquals(View.VISIBLE, a.findViewById(R.id.iv_photo).getVisibility());
+            });
+        }
+        try (ActivityScenario<ProfilAvocatActivity> ecran = ActivityScenario.launch(
+                new Intent(context, ProfilAvocatActivity.class)
+                        .putExtra(ProfilAvocatActivity.EXTRA_AVOCAT_ID, avocatId))) {
+            ecran.onActivity(a -> assertEquals(View.VISIBLE,
+                    a.findViewById(R.id.iv_photo).getVisibility()));
+        }
     }
 
     @Test
