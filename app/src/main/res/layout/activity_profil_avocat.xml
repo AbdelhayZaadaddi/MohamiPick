@@ -7,33 +7,15 @@
     android:background="@color/background_main"
     android:orientation="vertical">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="4dp">
+    <LinearLayout style="@style/EnTete">
 
         <ImageButton
             android:id="@+id/btn_back"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_back"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/navy_dark" />
+            style="@style/BoutonRetour" />
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="serif"
-            android:text="@string/profil_avocat_title"
-            android:textColor="@color/navy_dark"
-            android:textSize="@dimen/text_title"
-            android:textStyle="bold" />
+            style="@style/TitreEcran"
+            android:text="@string/profil_avocat_title" />
     </LinearLayout>
 
     <ScrollView
@@ -76,14 +58,9 @@
 
                     <TextView
                         android:id="@+id/tv_initiales"
+                        style="@style/CarteAvocatInitiales"
                         android:layout_width="72dp"
-                        android:layout_height="72dp"
-                        android:background="@drawable/bg_avatar_large"
-                        android:fontFamily="serif"
-                        android:gravity="center"
-                        android:textColor="@color/navy_dark"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
+                        android:layout_height="72dp" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -94,28 +71,15 @@
 
                         <TextView
                             android:id="@+id/tv_nom_avocat"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="serif"
-                            android:textColor="@color/white"
-                            android:textSize="@dimen/text_lawyer_name"
-                            android:textStyle="bold" />
+                            style="@style/CarteAvocatNom" />
 
                         <TextView
                             android:id="@+id/tv_specialite"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="#CCFFFFFF"
-                            android:textSize="@dimen/text_secondary" />
+                            style="@style/CarteAvocatSpecialite" />
 
                         <TextView
                             android:id="@+id/tv_avis"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:textColor="@color/white"
-                            android:textSize="@dimen/text_secondary"
-                            android:textStyle="bold" />
+                            style="@style/CarteAvocatDetail" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -131,34 +95,20 @@
 
                 <TextView
                     android:id="@+id/tv_experience"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_body" />
+                    style="@style/LigneInfo"
+                    android:layout_marginTop="0dp" />
 
                 <TextView
                     android:id="@+id/tv_prix"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_body" />
+                    style="@style/LigneInfo" />
 
                 <TextView
                     android:id="@+id/tv_langues"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_body" />
+                    style="@style/LigneInfo" />
 
                 <TextView
                     android:id="@+id/tv_disponibilite"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_body" />
+                    style="@style/LigneInfo" />
             </LinearLayout>
 
             <!-- Avis récents -->
@@ -179,13 +129,6 @@
     <!-- Toujours visible, même avec beaucoup d'avis -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_reserver"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:text="@string/btn_reserver"
-        android:textSize="@dimen/text_body_large"
-        app:cornerRadius="14dp" />
+        style="@style/BoutonBas"
+        android:text="@string/btn_reserver" />
 </LinearLayout>

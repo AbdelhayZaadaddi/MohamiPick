@@ -19,8 +19,6 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.chip.Chip;
@@ -41,21 +39,17 @@ public class ReservationActivity extends AppCompatActivity {
 
     private RendezVousTable table;
     private int avocatId;
-    private Calendar jour;
-    private ChipGroup chips;
+    private Calendar jour;    // jour affiché ; null tant que l'avocat n'est pas chargé
+    private ChipGroup chips;  // une puce par créneau libre
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_reservation);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            // ime() : l'écran remonte quand le clavier s'ouvre
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        // ime() : l'écran remonte quand le clavier s'ouvre
+        BordsEcran.installer(this,
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
 
         avocatId = getIntent().getIntExtra(ProfilAvocatActivity.EXTRA_AVOCAT_ID, -1);
         Avocat avocat = new AvocatTable(this).getById(avocatId);
@@ -64,29 +58,19 @@ public class ReservationActivity extends AppCompatActivity {
             finish();
             return;
         }
-        ((TextView) findViewById(R.id.tv_initiales)).setText(avocat.getInitiales());
-        ((TextView) findViewById(R.id.tv_nom_avocat)).setText(avocat.nom);
-        ((TextView) findViewById(R.id.tv_specialite)).setText(avocat.specialiteDetail);
-        ((TextView) findViewById(R.id.tv_prix))
-                .setText(getString(R.string.profil_avocat_prix, avocat.prix));
+        afficherAvocat(avocat);
 
         table = new RendezVousTable(this);
         chips = findViewById(R.id.chip_creneaux);
-
-        jour = Calendar.getInstance();
-        long creneau = 0; // aucun créneau choisi
-        if (savedInstanceState != null) {
-            // Après une rotation de l'écran, on garde le jour et le créneau choisis
-            jour.setTimeInMillis(savedInstanceState.getLong(CLE_JOUR));
-            creneau = savedInstanceState.getLong(CLE_CRENEAU);
+        if (savedInstanceState == null) {
+            jour = prochainJourOuvre();
+            afficherCreneaux(0);
         } else {
-            // Demain, ou lundi si demain est un samedi ou un dimanche
-            do {
-                jour.add(Calendar.DAY_OF_MONTH, 1);
-            } while (jour.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY
-                    || jour.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY);
+            // Après une rotation de l'écran, on garde le jour et le créneau choisis
+            jour = Calendar.getInstance();
+            jour.setTimeInMillis(savedInstanceState.getLong(CLE_JOUR));
+            afficherCreneaux(savedInstanceState.getLong(CLE_CRENEAU));
         }
-        afficherCreneaux(creneau);
 
         findViewById(R.id.btn_date).setOnClickListener(v -> choisirDate());
         findViewById(R.id.btn_confirmer).setOnClickListener(v -> confirmer());
@@ -101,37 +85,63 @@ public class ReservationActivity extends AppCompatActivity {
         outState.putLong(CLE_CRENEAU, creneauChoisi());
     }
 
+    private void afficherAvocat(Avocat avocat) {
+        texte(R.id.tv_initiales, avocat.getInitiales());
+        texte(R.id.tv_nom_avocat, avocat.nom);
+        texte(R.id.tv_specialite, avocat.specialiteDetail);
+        texte(R.id.tv_prix, getString(R.string.profil_avocat_prix, avocat.prix));
+    }
+
+    // ---------- Date et créneaux ----------
+
+    /** Demain, ou lundi si demain est un samedi ou un dimanche. */
+    private static Calendar prochainJourOuvre() {
+        Calendar c = Calendar.getInstance();
+        do {
+            c.add(Calendar.DAY_OF_MONTH, 1);
+        } while (RendezVous.isWeekend(c.getTimeInMillis()));
+        return c;
+    }
+
     private void choisirDate() {
         DatePickerDialog dialog = new DatePickerDialog(this, (view, annee, mois, j) -> {
             jour.set(annee, mois, j);
-            afficherCreneaux(0);
+            afficherCreneaux(0); // l'heure est à choisir de nouveau
         }, jour.get(Calendar.YEAR), jour.get(Calendar.MONTH), jour.get(Calendar.DAY_OF_MONTH));
         dialog.getDatePicker().setMinDate(System.currentTimeMillis());
         dialog.show();
     }
 
-    /** Affiche le jour et une puce par créneau libre ; « choisi » reste sélectionné s'il est libre. */
+    /**
+     * Affiche le jour et une puce par créneau libre.
+     * choisi : le créneau à garder sélectionné s'il est encore libre, ou 0 pour aucun.
+     */
     private void afficherCreneaux(long choisi) {
-        String date = new SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(jour.getTime());
-        ((TextView) findViewById(R.id.btn_date)).setText(date);
+        texte(R.id.btn_date,
+                new SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(jour.getTime()));
 
         chips.removeAllViews();
-        SimpleDateFormat heure = new SimpleDateFormat("HH:mm", Locale.FRENCH);
         List<Long> libres = table.getCreneauxLibres(avocatId, jour);
         for (long debut : libres) {
-            Chip chip = new Chip(this);
-            chip.setChipDrawable(
-                    ChipDrawable.createFromAttributes(this, null, 0, R.style.FilterChip));
-            chip.setText(heure.format(new Date(debut)));
-            chip.setTag(debut);
-            chip.setSaveEnabled(false); // le choix est gardé par CLE_CRENEAU
+            Chip chip = creerPuce(debut);
             chips.addView(chip);
+            // Après addView : le groupe doit connaître la puce pour n'en garder qu'une cochée
             chip.setChecked(debut == choisi);
         }
 
-        TextView vide = findViewById(R.id.tv_aucun_creneau);
-        vide.setText(getString(R.string.resa_aucun_creneau, RendezVous.HORAIRES));
-        vide.setVisibility(libres.isEmpty() ? View.VISIBLE : View.GONE);
+        texte(R.id.tv_aucun_creneau, getString(R.string.resa_aucun_creneau, RendezVous.HORAIRES));
+        findViewById(R.id.tv_aucun_creneau)
+                .setVisibility(libres.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** Une puce « 09:00 » ; son tag garde l'heure de début en millisecondes. */
+    private Chip creerPuce(long debut) {
+        Chip chip = new Chip(this);
+        chip.setChipDrawable(ChipDrawable.createFromAttributes(this, null, 0, R.style.FilterChip));
+        chip.setText(new SimpleDateFormat("HH:mm", Locale.FRENCH).format(new Date(debut)));
+        chip.setTag(debut);
+        chip.setSaveEnabled(false); // le choix est gardé par CLE_CRENEAU
+        return chip;
     }
 
     /** Heure de début du créneau sélectionné, ou 0. */
@@ -140,9 +150,21 @@ public class ReservationActivity extends AppCompatActivity {
         return chip == null ? 0 : (long) chip.getTag();
     }
 
+    // ---------- Confirmation ----------
+
+    /** Le type de consultation coché, ou null. */
+    private RendezVous.Type typeChoisi() {
+        int id = ((RadioGroup) findViewById(R.id.rg_type)).getCheckedRadioButtonId();
+        if (id == R.id.rb_cabinet) return RendezVous.Type.CABINET;
+        if (id == R.id.rb_appel) return RendezVous.Type.APPEL;
+        if (id == R.id.rb_visio) return RendezVous.Type.VISIO;
+        return null;
+    }
+
+    /** Vérifie la saisie, enregistre le rendez-vous puis ouvre la confirmation. */
     private void confirmer() {
-        int typeId = ((RadioGroup) findViewById(R.id.rg_type)).getCheckedRadioButtonId();
-        if (typeId == -1) {
+        RendezVous.Type type = typeChoisi();
+        if (type == null) {
             message(R.string.resa_choisir_type);
             return;
         }
@@ -159,10 +181,7 @@ public class ReservationActivity extends AppCompatActivity {
             return;
         }
 
-        RendezVous.Type type = typeId == R.id.rb_cabinet ? RendezVous.Type.CABINET
-                : typeId == R.id.rb_appel ? RendezVous.Type.APPEL : RendezVous.Type.VISIO;
-
-        // L'heure a pu passer pendant que l'écran était ouvert
+        // Pendant que l'écran était ouvert, l'heure a pu passer ou un autre client réserver
         int rdvId = creneau <= System.currentTimeMillis() ? -1
                 : table.ajouter(Session.getId(this), avocatId, type, creneau, motif);
         if (rdvId == -1) {
@@ -174,6 +193,12 @@ public class ReservationActivity extends AppCompatActivity {
         startActivity(new Intent(this, ConfirmationRdvActivity.class)
                 .putExtra(ConfirmationRdvActivity.EXTRA_RDV_ID, rdvId));
         finish();
+    }
+
+    // ---------- Outils ----------
+
+    private void texte(int champ, String valeur) {
+        ((TextView) findViewById(champ)).setText(valeur);
     }
 
     private void message(@StringRes int texte) {
