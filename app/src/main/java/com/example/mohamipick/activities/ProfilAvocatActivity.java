@@ -14,8 +14,6 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 // F4 - Consultation du profil d'un avocat
@@ -29,11 +27,7 @@ public class ProfilAvocatActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_profil_avocat);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        BordsEcran.installer(this, WindowInsetsCompat.Type.systemBars());
 
         // Lu dans la base à chaque ouverture : la note et les avis sont toujours à jour
         Avocat avocat = new AvocatTable(this).getById(
@@ -44,6 +38,14 @@ public class ProfilAvocatActivity extends AppCompatActivity {
             return;
         }
 
+        afficherAvocat(avocat);
+        AvisActivity.afficherAvis(this, new AvisTable(this).getRecents(avocat.id));
+
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        findViewById(R.id.btn_reserver).setOnClickListener(v -> reserver(avocat));
+    }
+
+    private void afficherAvocat(Avocat avocat) {
         texte(R.id.tv_initiales, avocat.getInitiales());
         afficherPhoto(avocat);
         texte(R.id.tv_nom_avocat, avocat.nom);
@@ -55,14 +57,13 @@ public class ProfilAvocatActivity extends AppCompatActivity {
                 getString(R.string.profil_avocat_disponibilite, RendezVous.HORAIRES));
         texte(R.id.tv_avis, avocat.nbAvis == 0 ? getString(R.string.profil_avocat_aucun_avis)
                 : getString(R.string.profil_avocat_note, avocat.getNoteTexte(), avocat.nbAvis));
+    }
 
-        AvisActivity.afficherAvis(this, new AvisTable(this).getRecents(avocat.id));
-
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
-        findViewById(R.id.btn_reserver).setOnClickListener(v ->
-                startActivity(new Intent(this, ReservationActivity.class)
-                        .putExtra(EXTRA_AVOCAT_ID, avocat.id)
-                        .putExtra(EXTRA_PRIX, avocat.prix)));
+    /** « Réserver une consultation » -> Réservation (F5), avec l'avocat et son tarif. */
+    private void reserver(Avocat avocat) {
+        startActivity(new Intent(this, ReservationActivity.class)
+                .putExtra(EXTRA_AVOCAT_ID, avocat.id)
+                .putExtra(EXTRA_PRIX, avocat.prix));
     }
 
     /** Remplace les initiales par la photo, si l'avocat en a une. */
@@ -76,6 +77,7 @@ public class ProfilAvocatActivity extends AppCompatActivity {
         findViewById(R.id.tv_initiales).setVisibility(View.GONE);
     }
 
+    /** Image de l'avocat, ou 0 s'il n'en a pas. */
     // shortcut: photos des avocats d'exemple seulement (id de DatabaseHelper),
     // à remplacer quand un avocat pourra enregistrer sa propre photo
     private static int photo(int avocatId) {
