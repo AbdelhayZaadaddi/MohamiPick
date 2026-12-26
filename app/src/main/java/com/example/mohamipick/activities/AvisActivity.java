@@ -6,6 +6,7 @@ import com.example.mohamipick.database.RendezVousTable;
 import com.example.mohamipick.models.Avis;
 import com.example.mohamipick.models.RendezVous;
 import com.example.mohamipick.session.Session;
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -82,7 +83,7 @@ public class AvisActivity extends AppCompatActivity {
         afficherAvocat();
         installerEtoiles();
         installerPoints();
-        afficherAvisRecents();
+        afficherAvis(this, avisTable.getRecents(rdv.getAvocatId()));
 
         // Après une rotation de l'écran, on garde la note choisie
         if (savedInstanceState != null) noter(savedInstanceState.getInt(CLE_NOTE));
@@ -170,18 +171,18 @@ public class AvisActivity extends AppCompatActivity {
     }
 
     // ---------- Avis récents ----------
-    private void afficherAvisRecents() {
-        LinearLayout liste = findViewById(R.id.list_avis);
-        List<Avis> recents = avisTable.getRecents(rdv.getAvocatId());
+    /** Remplit list_avis ; aussi utilisé par le profil de l'avocat (F4). */
+    static void afficherAvis(Activity ecran, List<Avis> recents) {
+        LinearLayout liste = ecran.findViewById(R.id.list_avis);
         if (recents.isEmpty()) {
-            TextView vide = new TextView(this);
+            TextView vide = new TextView(ecran);
             vide.setText("Aucun commentaire pour le moment");
-            vide.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            vide.setTextColor(ContextCompat.getColor(ecran, R.color.text_secondary));
             liste.addView(vide);
             return;
         }
         for (Avis a : recents) {
-            View ligne = getLayoutInflater().inflate(R.layout.item_avis, liste, false);
+            View ligne = ecran.getLayoutInflater().inflate(R.layout.item_avis, liste, false);
             ((TextView) ligne.findViewById(R.id.tv_author)).setText(a.auteur);
             ((TextView) ligne.findViewById(R.id.tv_stars)).setText("★ " + a.note + "/5");
             ((TextView) ligne.findViewById(R.id.tv_date)).setText(a.getDateFormatee());

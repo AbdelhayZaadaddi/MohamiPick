@@ -125,7 +125,8 @@ public class AvisProfilTest {
 
         // Deuxième avis, anonyme : moyenne (4 + 5) / 2
         int rdv2 = new RendezVousTable(context).ajouter(clientId, avocatId,
-                RendezVous.Type.APPEL, System.currentTimeMillis(), "Test 2");
+                RendezVous.Type.APPEL,
+                System.currentTimeMillis() + 2 * RendezVous.DUREE_MILLIS, "Test 2");
         assertTrue(table.ajouter(rdv2, clientId, avocatId, 5, "", "", true));
         assertEquals("Client anonyme", table.getRecents(avocatId).get(0).auteur);
         assertEquals(4.5, avocat().note, 0.001);

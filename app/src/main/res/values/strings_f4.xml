@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- F4 : Profil d'un avocat -->
+    <string name="profil_avocat_title">Profil de l\'avocat</string>
+    <string name="profil_avocat_experience">Expérience : %1$s</string>
+    <string name="profil_avocat_prix">Tarif : %1$s / consultation</string>
+    <string name="profil_avocat_langues">Langues : %1$s</string>
+    <string name="profil_avocat_disponibilite">Disponibilités : %1$s</string>
+    <string name="profil_avocat_note">★ %1$s/5 (%2$d avis)</string>
+    <string name="profil_avocat_aucun_avis">Aucun avis</string>
+    <string name="profil_avocat_introuvable">Avocat introuvable</string>
+    <string name="btn_reserver">Réserver une consultation</string>
+</resources>

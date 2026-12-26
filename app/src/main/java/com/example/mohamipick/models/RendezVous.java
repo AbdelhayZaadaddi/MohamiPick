@@ -13,6 +13,9 @@ public class RendezVous {
     /** Durée d'une consultation : le rendez-vous reste actif pendant ce temps après son heure de début. */
     public static final long DUREE_MILLIS = 60 * 60_000L;
 
+    /** Horaires communs à tous les avocats (voir isCreneauOuvert). */
+    public static final String HORAIRES = "Du lundi au vendredi, 9h-12h et 14h-18h";
+
     private final int id;
     private final String clientNom;
     private final String clientTelephone;
@@ -68,6 +71,15 @@ public class RendezVous {
         c.setTimeInMillis(dateMillis);
         int jour = c.get(Calendar.DAY_OF_WEEK);
         return jour == Calendar.SATURDAY || jour == Calendar.SUNDAY;
+    }
+
+    /** Vrai si un rendez-vous d'une heure peut commencer à ce moment, selon HORAIRES. */
+    public static boolean isCreneauOuvert(Calendar c) {
+        int jour = c.get(Calendar.DAY_OF_WEEK);
+        int heure = c.get(Calendar.HOUR_OF_DAY);
+        return jour != Calendar.SATURDAY && jour != Calendar.SUNDAY
+                && c.get(Calendar.MINUTE) == 0
+                && (heure >= 9 && heure < 12 || heure >= 14 && heure < 18);
     }
 
     public String getDateFormatee() {
