@@ -44,7 +44,7 @@ Principe : un **écran** demande les données à une classe **database**, reçoi
 
 ## Base de données
 
-Fichier `mohamipick.db`, avec 4 tables :
+Fichier `mohamipick.db`, avec 5 tables :
 
 | Table | Colonnes principales | Classe |
 |---|---|---|
@@ -52,6 +52,7 @@ Fichier `mohamipick.db`, avec 4 tables :
 | `avocats` | id, nom, specialite, ville, prix, telephone | `AvocatTable` |
 | `rendez_vous` | id, client_id, avocat_id, type, date_millis, motif, statut | `RendezVousTable` |
 | `messages` | id, rdv_id, envoye, texte, document_nom, time_millis | `MessageTable` |
+| `avis` | id, rdv_id, client_id, avocat_id, note, commentaire, anonyme | `AvisTable` |
 
 - Un avocat a le même `id` dans `avocats` et dans `utilisateurs`.
 - `client_id` et `avocat_id` relient un rendez-vous au client et à l'avocat.
@@ -63,6 +64,16 @@ La base est locale au téléphone : deux téléphones ne partagent pas les même
 
 Pour remettre les données à zéro, effacez les données de l'application (ou désinstallez-la).
 
+## Règles des rendez-vous
+
+| Règle | Où dans le code |
+|---|---|
+| Un avocat ne peut pas avoir deux rendez-vous à moins d'une heure d'écart | `RendezVousTable.verifierDate()` |
+| Pas de rendez-vous le week-end ni dans le passé | `RendezVousTable.verifierDate()` |
+| Une heure après le début : confirmé → terminé, jamais accepté → annulé | `RendezVousTable.cloturerPasses()` |
+| On ne termine une consultation que si elle a commencé | `ConsultationActivity.onCreate()` |
+| Un seul avis par rendez-vous terminé | `RendezVousAdapter`, `AvisTable.existe()` |
+
 ## Pas encore fait
 
-Les avis (étoiles), la modification du profil, la suppression du compte, « Mot de passe oublié » et la connexion Google.
+« Mot de passe oublié », la connexion Google et l'envoi des notifications (les deux interrupteurs du profil sont seulement enregistrés).

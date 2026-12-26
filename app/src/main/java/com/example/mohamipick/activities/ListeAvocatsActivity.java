@@ -7,6 +7,7 @@ import com.example.mohamipick.models.Avocat;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -53,6 +54,8 @@ public class ListeAvocatsActivity extends AppCompatActivity {
         tous = new AvocatTable(this).getTous();
         chips = findViewById(R.id.chipGroupSpecialties);
         inputSearch = findViewById(R.id.inputSearch);
+        // Ici, les puces servent déjà de filtres
+        findViewById(R.id.btnFilters).setVisibility(View.GONE);
         resultsCount = findViewById(R.id.resultsCount);
         RecyclerView recycler = findViewById(R.id.recyclerLawyers);
         recycler.setAdapter(adapter);
@@ -97,7 +100,11 @@ public class ListeAvocatsActivity extends AppCompatActivity {
             resultat.add(a);
         }
         adapter.setItems(resultat);
-        resultsCount.setText(getResources().getQuantityString(
-                R.plurals.lawyers_found, resultat.size(), resultat.size()));
+        if (resultat.isEmpty()) {
+            resultsCount.setText("Aucun avocat trouvé. Essayez un autre mot ou une autre spécialité.");
+        } else {
+            resultsCount.setText(getResources().getQuantityString(
+                    R.plurals.lawyers_found, resultat.size(), resultat.size()));
+        }
     }
 }

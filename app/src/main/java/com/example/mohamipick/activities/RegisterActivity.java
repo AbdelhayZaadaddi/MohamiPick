@@ -29,7 +29,9 @@ public class RegisterActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            // ime() : l'écran remonte quand le clavier s'ouvre
+            Insets systemBars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
@@ -51,6 +53,8 @@ public class RegisterActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.linkLogin).setOnClickListener(v -> finish());
 
+        findViewById(R.id.btnGoogle).setOnClickListener(v -> erreur("Pas encore disponible"));
+
         findViewById(R.id.btnRegister).setOnClickListener(v -> inscrire(
                 roleGroup.getCheckedRadioButtonId() == R.id.tabLawyer));
     }
@@ -58,12 +62,12 @@ public class RegisterActivity extends AppCompatActivity {
     private void inscrire(boolean avocat) {
         String nom = texte(R.id.inputFullName);
         String email = texte(R.id.inputEmail);
-        String telephone = texte(R.id.inputPhone);
+        String telephone = Utilisateur.nettoyerTelephone(texte(R.id.inputPhone));
         String motDePasse = texte(R.id.inputPassword);
 
         if (nom.isEmpty()) { erreur("Saisissez votre nom complet"); return; }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) { erreur("E-mail invalide"); return; }
-        if (telephone.isEmpty()) { erreur("Saisissez votre téléphone"); return; }
+        if (!Utilisateur.telephoneValide(telephone)) { erreur("Téléphone invalide"); return; }
         if (motDePasse.length() < 6) { erreur("Mot de passe : 6 caractères minimum"); return; }
         if (!motDePasse.equals(texte(R.id.inputConfirmPassword))) {
             erreur("Les mots de passe ne correspondent pas");

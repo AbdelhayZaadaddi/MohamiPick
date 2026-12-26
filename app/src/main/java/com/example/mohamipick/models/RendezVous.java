@@ -1,6 +1,7 @@
 package com.example.mohamipick.models;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
@@ -61,7 +62,13 @@ public class RendezVous {
     /** Vrai dès que l'heure de début est passée. */
     public boolean isCommence() { return System.currentTimeMillis() >= dateMillis; }
 
-    public boolean isEnLigne() { return type != Type.CABINET; }
+    /** Vrai si la date tombe un samedi ou un dimanche. */
+    public static boolean isWeekend(long dateMillis) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(dateMillis);
+        int jour = c.get(Calendar.DAY_OF_WEEK);
+        return jour == Calendar.SATURDAY || jour == Calendar.SUNDAY;
+    }
 
     public String getDateFormatee() {
         String s = new SimpleDateFormat("EEE d MMM yyyy 'à' HH:mm", Locale.FRENCH)

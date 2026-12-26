@@ -23,10 +23,6 @@
         </activity>
 
         <activity
-            android:name=".activities.MainActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".activities.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -66,7 +62,8 @@
 
         <activity
             android:name=".activities.ReservationActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".activities.ConfirmationRdvActivity"

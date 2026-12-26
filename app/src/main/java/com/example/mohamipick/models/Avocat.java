@@ -1,5 +1,6 @@
 package com.example.mohamipick.models;
 
+import java.text.Normalizer;
 import java.util.Locale;
 
 /** Un avocat affiché dans les listes (lu depuis la base SQLite). */
@@ -35,11 +36,7 @@ public class Avocat {
 
     /** Initiales sans le « Me » : « Me Salma Benjelloun » -> « SB ». */
     public String getInitiales() {
-        StringBuilder sb = new StringBuilder();
-        for (String mot : nom.replaceFirst("^Me\\s+", "").split("\\s+")) {
-            if (!mot.isEmpty() && sb.length() < 2) sb.append(Character.toUpperCase(mot.charAt(0)));
-        }
-        return sb.toString();
+        return Utilisateur.initiales(nom);
     }
 
     public String getNoteTexte() {
@@ -48,10 +45,15 @@ public class Avocat {
 
     /** Vrai si le mot-clé apparaît dans le nom, la spécialité ou la ville. */
     public boolean correspond(String motCle) {
-        String m = motCle.toLowerCase(Locale.FRANCE);
-        return nom.toLowerCase(Locale.FRANCE).contains(m)
-                || specialiteDetail.toLowerCase(Locale.FRANCE).contains(m)
-                || specialite.toLowerCase(Locale.FRANCE).contains(m)
-                || ville.toLowerCase(Locale.FRANCE).contains(m);
+        String fiche = nom + " " + specialiteDetail + " " + specialite + " " + ville;
+        return simplifier(fiche).contains(simplifier(motCle));
+    }
+
+    /** Minuscules et sans accents : « Pénal » -> « penal ». */
+    private static String simplifier(String texte) {
+        // NFD sépare la lettre et son accent, puis on supprime les accents (\p{M})
+        return Normalizer.normalize(texte, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.FRANCE);
     }
 }

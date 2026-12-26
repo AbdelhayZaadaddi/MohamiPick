@@ -38,6 +38,28 @@ public class RendezVousTable {
         return (int) helper.getWritableDatabase().insert("rendez_vous", null, v);
     }
 
+    /**
+     * Vérifie une date avant de réserver ou de reporter.
+     * Retourne le message d'erreur, ou null si la date est acceptée.
+     * rdvId : le rendez-vous qu'on reporte (il ne se bloque pas lui-même), ou -1 pour un nouveau.
+     */
+    public String verifierDate(int avocatId, long dateMillis, int rdvId) {
+        if (dateMillis <= System.currentTimeMillis()) {
+            return "Choisissez une date et une heure futures";
+        }
+        if (RendezVous.isWeekend(dateMillis)) {
+            return "L'avocat travaille du lundi au vendredi";
+        }
+        for (RendezVous r : getPourAvocat(avocatId)) {
+            // Deux rendez-vous se chevauchent s'il y a moins d'une heure entre eux
+            boolean chevauche = Math.abs(r.getDateMillis() - dateMillis) < RendezVous.DUREE_MILLIS;
+            if (r.getId() != rdvId && r.isAVenir() && chevauche) {
+                return "L'avocat a déjà un rendez-vous à cette heure";
+            }
+        }
+        return null;
+    }
+
     public RendezVous getById(int id) {
         List<RendezVous> liste = lire(SELECT + " WHERE r.id = " + id);
         return liste.isEmpty() ? null : liste.get(0);
@@ -104,9 +126,19 @@ public class RendezVousTable {
                 .update("rendez_vous", valeurs, "id = ?", new String[]{String.valueOf(id)});
     }
 
+    /** Rendez-vous dont l'heure est passée : confirmé -> terminé, jamais accepté -> annulé. */
+    private void cloturerPasses(SQLiteDatabase db) {
+        long limite = System.currentTimeMillis() - RendezVous.DUREE_MILLIS;
+        db.execSQL("UPDATE rendez_vous SET statut = 'TERMINE' "
+                + "WHERE statut = 'CONFIRME' AND date_millis <= " + limite);
+        db.execSQL("UPDATE rendez_vous SET statut = 'ANNULE' "
+                + "WHERE statut = 'EN_ATTENTE' AND date_millis <= " + limite);
+    }
+
     private List<RendezVous> lire(String requete) {
         List<RendezVous> liste = new ArrayList<>();
-        SQLiteDatabase db = helper.getReadableDatabase();
+        SQLiteDatabase db = helper.getWritableDatabase();
+        cloturerPasses(db); // les statuts sont toujours à jour avant la lecture
         Cursor c = db.rawQuery(requete, null);
         while (c.moveToNext()) {
             liste.add(new RendezVous(c.getInt(0), c.getString(1), c.getString(2), c.getInt(3),

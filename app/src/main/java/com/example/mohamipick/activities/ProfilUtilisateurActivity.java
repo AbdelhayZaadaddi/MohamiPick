@@ -154,7 +154,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
     private void enregistrer() {
         String nom = valeur(R.id.et_name);
         String email = valeur(R.id.et_email);
-        String telephone = valeur(R.id.et_phone).replaceAll("[\\s.-]", "");
+        String telephone = Utilisateur.nettoyerTelephone(valeur(R.id.et_phone));
 
         effacerErreurs();
         if (nom.isEmpty()) {
@@ -165,7 +165,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
             erreur(R.id.til_email, "E-mail invalide");
             return;
         }
-        if (!telephone.matches("\\+?[0-9]{8,15}")) {
+        if (!Utilisateur.telephoneValide(telephone)) {
             erreur(R.id.til_phone, getString(R.string.profil_invalid_phone));
             return;
         }
@@ -216,7 +216,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
         // Remplace le clic par défaut : la fenêtre reste ouverte en cas d'erreur
         dialogue.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String mdp = nouveau.getText().toString().trim(); // trim() comme à l'inscription
-            if (!utilisateurs.verifierMotDePasse(moi.id, ancien.getText().toString())) {
+            if (!utilisateurs.verifierMotDePasse(moi.id, ancien.getText().toString().trim())) {
                 message("Mot de passe actuel incorrect");
             } else if (mdp.length() < 6) {
                 message("Mot de passe : 6 caractères minimum");

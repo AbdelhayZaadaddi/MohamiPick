@@ -33,7 +33,9 @@ public class LoginActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            // ime() : l'écran remonte quand le clavier s'ouvre
+            Insets systemBars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
@@ -44,7 +46,8 @@ public class LoginActivity extends AppCompatActivity {
         // « Se connecter » : le rôle vient du compte, pas d'un choix à l'écran
         findViewById(R.id.btnLogin).setOnClickListener(v -> {
             Utilisateur utilisateur = new UtilisateurTable(this).connecter(
-                    inputEmail.getText().toString(), inputPassword.getText().toString());
+                    inputEmail.getText().toString(),
+                    inputPassword.getText().toString().trim()); // trim() comme à l'inscription
             if (utilisateur == null) {
                 Toast.makeText(this, "E-mail ou mot de passe incorrect", Toast.LENGTH_SHORT).show();
                 return;
@@ -52,8 +55,16 @@ public class LoginActivity extends AppCompatActivity {
             Session.connecter(this, utilisateur);
         });
 
+        // Pas encore disponibles : on le dit à l'utilisateur
+        findViewById(R.id.forgotPassword).setOnClickListener(v -> pasDisponible());
+        findViewById(R.id.btnGoogle).setOnClickListener(v -> pasDisponible());
+
         // « Créer un compte » -> Inscription
         findViewById(R.id.linkRegister).setOnClickListener(v ->
                 startActivity(new Intent(this, RegisterActivity.class)));
+    }
+
+    private void pasDisponible() {
+        Toast.makeText(this, "Pas encore disponible", Toast.LENGTH_SHORT).show();
     }
 }

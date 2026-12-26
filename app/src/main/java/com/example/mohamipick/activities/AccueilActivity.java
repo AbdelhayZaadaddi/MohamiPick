@@ -4,6 +4,7 @@ import com.example.mohamipick.R;
 import com.example.mohamipick.adapters.AvocatAdapter;
 import com.example.mohamipick.database.AvocatTable;
 import com.example.mohamipick.database.RendezVousTable;
+import com.example.mohamipick.models.Avocat;
 import com.example.mohamipick.models.RendezVous;
 import com.example.mohamipick.models.Utilisateur;
 import com.example.mohamipick.session.Session;
@@ -31,6 +32,8 @@ import java.util.Locale;
 
 // F3 - Accueil et recherche d'avocats
 public class AccueilActivity extends AppCompatActivity {
+
+    private final AvocatAdapter recommandes = new AvocatAdapter();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,11 +69,9 @@ public class AccueilActivity extends AppCompatActivity {
             return false;
         });
 
-        // Avocats recommandés : les 3 premiers de la base ; un clic ouvre le profil (F4)
-        AvocatAdapter adapter = new AvocatAdapter();
-        adapter.setItems(new AvocatTable(this).getTous().subList(0, 3));
+        // Avocats recommandés ; un clic ouvre le profil (F4)
         RecyclerView recycler = findViewById(R.id.recyclerRecommended);
-        recycler.setAdapter(adapter);
+        recycler.setAdapter(recommandes);
 
         // Carte « Prochain rendez-vous » -> Mes rendez-vous
         findViewById(R.id.cardNextAppointment).setOnClickListener(v -> openMesRendezVous());
@@ -91,13 +92,17 @@ public class AccueilActivity extends AppCompatActivity {
         });
     }
 
-    /** Au retour sur l'écran : nom de l'utilisateur et prochain rendez-vous à jour. */
+    /** Au retour sur l'écran : nom, avocats recommandés et prochain rendez-vous à jour. */
     @Override
     protected void onResume() {
         super.onResume();
         Utilisateur moi = Session.getUtilisateur(this);
         ((TextView) findViewById(R.id.userName)).setText(moi.nom);
         ((TextView) findViewById(R.id.userAvatar)).setText(moi.getInitiales());
+
+        // Les 3 premiers avocats, ou moins s'il y en a moins de 3 dans la base
+        List<Avocat> avocats = new AvocatTable(this).getTous();
+        recommandes.setItems(avocats.subList(0, Math.min(3, avocats.size())));
 
         View carte = findViewById(R.id.cardNextAppointment);
         List<RendezVous> aVenir = new RendezVousTable(this).getAVenir(moi.id);
@@ -112,7 +117,7 @@ public class AccueilActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.nextLawyerSpecialty))
                 .setText(r.getSpecialite() + " · " + r.getTypeLibelle());
         ((TextView) findViewById(R.id.nextInitials))
-                .setText(new Utilisateur(0, r.getAvocatNom(), "", "", Utilisateur.Role.AVOCAT).getInitiales());
+                .setText(Utilisateur.initiales(r.getAvocatNom()));
         ((TextView) findViewById(R.id.nextDate))
                 .setText(new SimpleDateFormat("EEE d MMM yyyy", Locale.FRENCH).format(date));
         ((TextView) findViewById(R.id.nextTime))

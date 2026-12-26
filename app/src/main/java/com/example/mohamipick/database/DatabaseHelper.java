@@ -73,9 +73,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         creerTableAvis(db);
 
         // Comptes d'exemple (mots de passe dans le README)
-        ajouterCompte(db, 1, "Administrateur", "admin@mohamipick.ma", "admin123",
+        ajouterCompte(db, 1, "Administrateur", "admin@mohamipick.ma", "+212600000000", "admin123",
                 Utilisateur.Role.ADMIN);
-        ajouterCompte(db, 2, "Client Démo", "client@mohamipick.ma", "client123",
+        ajouterCompte(db, 2, "Client Démo", "client@mohamipick.ma", "+212600000000", "client123",
                 Utilisateur.Role.CLIENT);
         ajouterAvocats(db);
         ajouterRendezVous(db);
@@ -147,12 +147,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         // Compte de connexion de cet avocat : salma@mohamipick.ma, karim@mohamipick.ma…
         String prenom = nom.split(" ")[1].toLowerCase(Locale.ROOT);
-        ajouterCompte(db, id, nom, prenom + "@mohamipick.ma", "avocat123", Utilisateur.Role.AVOCAT);
+        ajouterCompte(db, id, nom, prenom + "@mohamipick.ma", telephone, "avocat123",
+                Utilisateur.Role.AVOCAT);
     }
 
     private void ajouterCompte(SQLiteDatabase db, int id, String nom, String email,
-                               String motDePasse, Utilisateur.Role role) {
-        ContentValues v = UtilisateurTable.valeurs(nom, email, "+212600000000", motDePasse, role);
+                               String telephone, String motDePasse, Utilisateur.Role role) {
+        ContentValues v = UtilisateurTable.valeurs(nom, email, telephone, motDePasse, role);
         v.put("id", id);
         db.insert("utilisateurs", null, v);
     }

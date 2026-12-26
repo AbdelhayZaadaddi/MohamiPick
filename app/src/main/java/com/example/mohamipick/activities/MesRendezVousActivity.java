@@ -3,6 +3,7 @@ package com.example.mohamipick.activities;
 import com.example.mohamipick.R;
 import com.example.mohamipick.session.Session;
 import com.example.mohamipick.adapters.RendezVousAdapter;
+import com.example.mohamipick.database.AvisTable;
 import com.example.mohamipick.database.RendezVousTable;
 import com.example.mohamipick.models.RendezVous;
 import android.app.DatePickerDialog;
@@ -51,7 +52,7 @@ public class MesRendezVousActivity extends AppCompatActivity implements RendezVo
         tvEmpty = findViewById(R.id.tv_empty);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
 
-        adapter = new RendezVousAdapter(this);
+        adapter = new RendezVousAdapter(this, new AvisTable(this));
         RecyclerView rv = findViewById(R.id.rv_rdv);
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
@@ -104,8 +105,10 @@ public class MesRendezVousActivity extends AppCompatActivity implements RendezVo
                     Calendar n = Calendar.getInstance();
                     n.set(y, m, d, h, min, 0);
                     n.set(Calendar.MILLISECOND, 0);
-                    if (n.getTimeInMillis() < System.currentTimeMillis()) {
-                        Toast.makeText(this, "Choisissez une date future", Toast.LENGTH_SHORT).show();
+                    String erreur = repo.verifierDate(
+                            r.getAvocatId(), n.getTimeInMillis(), r.getId());
+                    if (erreur != null) {
+                        Toast.makeText(this, erreur, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     repo.reporter(r.getId(), n.getTimeInMillis());
@@ -123,6 +126,13 @@ public class MesRendezVousActivity extends AppCompatActivity implements RendezVo
         Intent i = new Intent(this, ConsultationActivity.class);
         i.putExtra(ConsultationActivity.EXTRA_RDV_ID, r.getId());
         i.putExtra(ConsultationActivity.EXTRA_AVOCAT_ID, r.getAvocatId());
+        startActivity(i);
+    }
+
+    @Override
+    public void onDonnerAvis(RendezVous r) {
+        Intent i = new Intent(this, AvisActivity.class);
+        i.putExtra(AvisActivity.EXTRA_RDV_ID, r.getId());
         startActivity(i);
     }
 }

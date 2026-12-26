@@ -43,12 +43,12 @@ public class AjouterAdminActivity extends AppCompatActivity {
     private void creer() {
         String nom = texte(R.id.adminNom);
         String email = texte(R.id.adminEmail);
-        String telephone = texte(R.id.adminTelephone);
+        String telephone = Utilisateur.nettoyerTelephone(texte(R.id.adminTelephone));
         String motDePasse = texte(R.id.adminMotDePasse);
 
         if (nom.isEmpty()) { message("Saisissez le nom"); return; }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) { message("E-mail invalide"); return; }
-        if (telephone.isEmpty()) { message("Saisissez le téléphone"); return; }
+        if (!Utilisateur.telephoneValide(telephone)) { message("Téléphone invalide"); return; }
         if (motDePasse.length() < 6) { message("Mot de passe : 6 caractères minimum"); return; }
 
         int id = new UtilisateurTable(this).ajouter(nom, email, telephone, motDePasse,

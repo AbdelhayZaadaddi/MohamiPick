@@ -1,6 +1,7 @@
 package com.example.mohamipick.adapters;
 
 import com.example.mohamipick.R;
+import com.example.mohamipick.database.AvisTable;
 import com.example.mohamipick.models.RendezVous;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -24,13 +25,16 @@ public class RendezVousAdapter extends RecyclerView.Adapter<RendezVousAdapter.VH
         void onAnnuler(RendezVous r);
         void onReporter(RendezVous r);
         void onRejoindre(RendezVous r);
+        void onDonnerAvis(RendezVous r);
     }
 
     private final List<RendezVous> items = new ArrayList<>();
     private final Listener listener;
+    private final AvisTable avisTable;
 
-    public RendezVousAdapter(Listener listener) {
+    public RendezVousAdapter(Listener listener, AvisTable avisTable) {
         this.listener = listener;
+        this.avisTable = avisTable;
     }
 
     public void setItems(List<RendezVous> newItems) {
@@ -61,17 +65,25 @@ public class RendezVousAdapter extends RecyclerView.Adapter<RendezVousAdapter.VH
         boolean actif = r.isAVenir();
         // Une consultation commencée ne peut plus être annulée ni reportée
         boolean modifiable = actif && !r.isCommence();
-        boolean rejoindre = actif && r.isEnLigne()
-                && r.getStatut() == RendezVous.Statut.CONFIRME;
+        boolean rejoindre = actif && r.getStatut() == RendezVous.Statut.CONFIRME;
+        // Un seul avis par consultation terminée
+        boolean donnerAvis = r.getStatut() == RendezVous.Statut.TERMINE
+                && !avisTable.existe(r.getId());
 
-        h.layoutActions.setVisibility(modifiable || rejoindre ? View.VISIBLE : View.GONE);
+        h.layoutActions.setVisibility(
+                modifiable || rejoindre || donnerAvis ? View.VISIBLE : View.GONE);
         h.btnAnnuler.setVisibility(modifiable ? View.VISIBLE : View.GONE);
         h.btnReporter.setVisibility(modifiable ? View.VISIBLE : View.GONE);
-        h.btnRejoindre.setVisibility(rejoindre ? View.VISIBLE : View.GONE);
+        // Le même bouton sert à discuter avant la fin, puis à donner un avis
+        h.btnRejoindre.setVisibility(rejoindre || donnerAvis ? View.VISIBLE : View.GONE);
+        h.btnRejoindre.setText(donnerAvis ? "Donner un avis" : "Discuter");
 
         h.btnAnnuler.setOnClickListener(v -> listener.onAnnuler(r));
         h.btnReporter.setOnClickListener(v -> listener.onReporter(r));
-        h.btnRejoindre.setOnClickListener(v -> listener.onRejoindre(r));
+        h.btnRejoindre.setOnClickListener(v -> {
+            if (donnerAvis) listener.onDonnerAvis(r);
+            else listener.onRejoindre(r);
+        });
     }
 
     @Override

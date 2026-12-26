@@ -14,6 +14,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -101,7 +102,10 @@ public class ConsultationActivity extends AppCompatActivity {
         findViewById(R.id.btn_attach).setOnClickListener(v -> pickDocument.launch(new String[]{"*/*"}));
         findViewById(R.id.btn_call).setOnClickListener(v -> appeler());
         findViewById(R.id.btn_video).setOnClickListener(v -> lancerVisio());
-        findViewById(R.id.btn_terminer).setOnClickListener(v -> confirmerFin());
+        // On ne peut terminer que si la consultation a commencé
+        View btnTerminer = findViewById(R.id.btn_terminer);
+        btnTerminer.setVisibility(rdv.isCommence() ? View.VISIBLE : View.GONE);
+        btnTerminer.setOnClickListener(v -> confirmerFin());
     }
 
     // ---------- Messagerie ----------

@@ -15,13 +15,20 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
 public class ReservationActivity extends AppCompatActivity {
+
+    private static final String CLE_DATE = "date";
 
     private int avocatId;
 
@@ -34,7 +41,15 @@ public class ReservationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_reservation);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            // ime() : l'écran remonte quand le clavier s'ouvre
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
 
         Intent intent = getIntent();
 
@@ -51,6 +66,15 @@ public class ReservationActivity extends AppCompatActivity {
         dateRdv.set(Calendar.HOUR_OF_DAY, 10);
         dateRdv.set(Calendar.MINUTE, 0);
         dateRdv.set(Calendar.SECOND, 0);
+        dateRdv.set(Calendar.MILLISECOND, 0);
+        // Pas de rendez-vous le week-end : on propose le lundi
+        while (RendezVous.isWeekend(dateRdv.getTimeInMillis())) {
+            dateRdv.add(Calendar.DAY_OF_MONTH, 1);
+        }
+        // Après une rotation de l'écran, on garde la date choisie
+        if (savedInstanceState != null) {
+            dateRdv.setTimeInMillis(savedInstanceState.getLong(CLE_DATE));
+        }
 
         afficherDate();
         afficherHeure();
@@ -61,6 +85,12 @@ public class ReservationActivity extends AppCompatActivity {
         findViewById(R.id.btn_confirmer).setOnClickListener(v -> confirmer());
 
         findViewById(R.id.btn_retour).setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(CLE_DATE, dateRdv.getTimeInMillis());
     }
 
     private void choisirDate() {
@@ -110,10 +140,10 @@ public class ReservationActivity extends AppCompatActivity {
     }
 
     private void confirmer() {
-        if (dateRdv.getTimeInMillis() <= System.currentTimeMillis()) {
-            Toast.makeText(this,
-                    "Choisissez une date et une heure futures",
-                    Toast.LENGTH_SHORT).show();
+        RendezVousTable table = new RendezVousTable(this);
+        String erreur = table.verifierDate(avocatId, dateRdv.getTimeInMillis(), -1);
+        if (erreur != null) {
+            Toast.makeText(this, erreur, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -144,7 +174,7 @@ public class ReservationActivity extends AppCompatActivity {
             type = RendezVous.Type.VISIO;
         }
 
-        int rdvId = new RendezVousTable(this).ajouter(
+        int rdvId = table.ajouter(
                 Session.getId(this), avocatId, type, dateRdv.getTimeInMillis(), motif);
 
         Intent confirmation = new Intent(
