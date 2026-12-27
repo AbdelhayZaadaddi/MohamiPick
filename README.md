@@ -76,4 +76,4 @@ Pour remettre les données à zéro, effacez les données de l'application (ou d
 
 ## Pas encore fait
 
-« Mot de passe oublié », la connexion Google et l'envoi des notifications (les deux interrupteurs du profil sont seulement enregistrés).
+« Mot de passe oublié » et l'envoi des notifications (les deux interrupteurs du profil sont seulement enregistrés).

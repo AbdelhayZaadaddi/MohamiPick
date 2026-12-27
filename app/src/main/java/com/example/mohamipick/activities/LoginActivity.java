@@ -55,9 +55,8 @@ public class LoginActivity extends AppCompatActivity {
             Session.connecter(this, utilisateur);
         });
 
-        // Pas encore disponibles : on le dit à l'utilisateur
+        // Pas encore disponible : on le dit à l'utilisateur
         findViewById(R.id.forgotPassword).setOnClickListener(v -> pasDisponible());
-        findViewById(R.id.btnGoogle).setOnClickListener(v -> pasDisponible());
 
         // « Créer un compte » -> Inscription
         findViewById(R.id.linkRegister).setOnClickListener(v ->

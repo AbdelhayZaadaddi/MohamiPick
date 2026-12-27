@@ -53,8 +53,6 @@ public class RegisterActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.linkLogin).setOnClickListener(v -> finish());
 
-        findViewById(R.id.btnGoogle).setOnClickListener(v -> erreur("Pas encore disponible"));
-
         findViewById(R.id.btnRegister).setOnClickListener(v -> inscrire(
                 roleGroup.getCheckedRadioButtonId() == R.id.tabLawyer));
     }

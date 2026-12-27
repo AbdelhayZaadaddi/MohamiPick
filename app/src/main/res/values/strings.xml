@@ -9,8 +9,6 @@
     <string name="hint_password">Mot de passe</string>
     <string name="forgot_password">Mot de passe oublié ?</string>
     <string name="btn_login">Se connecter</string>
-    <string name="or">ou</string>
-    <string name="btn_google">Continuer avec Google</string>
     <string name="no_account">Pas encore de compte ?</string>
     <string name="create_account">Créer un compte</string>
 
