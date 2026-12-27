@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.Intent;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -58,7 +59,9 @@ public class ProfilAvocatTest {
     public void afficheAvocatEtAvis() {
         try (ActivityScenario<ProfilAvocatActivity> ecran = ouvrir(avocatId)) {
             ecran.onActivity(a -> {
-                assertEquals("TA", texte(a, R.id.tv_initiales));
+                assertEquals("TA", texte(a, R.id.tv_initiales)); // sans photo : les initiales
+                assertEquals(View.VISIBLE, a.findViewById(R.id.tv_initiales).getVisibility());
+                assertEquals(View.GONE, a.findViewById(R.id.iv_photo).getVisibility());
                 assertEquals("Me Test Avocat", texte(a, R.id.tv_nom_avocat));
                 assertEquals("Tarif : 100 DH / consultation", texte(a, R.id.tv_prix));
                 assertEquals("Aucun avis", texte(a, R.id.tv_avis));
@@ -76,6 +79,18 @@ public class ProfilAvocatTest {
                 assertEquals(1, ((LinearLayout) a.findViewById(R.id.list_avis)).getChildCount());
                 assertEquals("Test Client", texte(a, R.id.tv_author));
                 assertEquals("Très utile", texte(a, R.id.tv_comment));
+            });
+        }
+    }
+
+    @Test
+    public void affichePhoto() {
+        try (ActivityScenario<ProfilAvocatActivity> ecran = ouvrir(11)) { // Me Salma (exemple)
+            ecran.onActivity(a -> {
+                assertEquals(View.VISIBLE, a.findViewById(R.id.iv_photo).getVisibility());
+                assertEquals("Photo de Me Salma Benjelloun",
+                        a.findViewById(R.id.iv_photo).getContentDescription());
+                assertEquals(View.GONE, a.findViewById(R.id.tv_initiales).getVisibility());
             });
         }
     }

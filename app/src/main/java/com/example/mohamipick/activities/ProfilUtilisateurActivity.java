@@ -2,27 +2,38 @@ package com.example.mohamipick.activities;
 
 import com.example.mohamipick.R;
 import com.example.mohamipick.database.AvisTable;
+import com.example.mohamipick.database.AvocatTable;
+import com.example.mohamipick.database.PhotoAvocat;
 import com.example.mohamipick.database.RendezVousTable;
 import com.example.mohamipick.database.UtilisateurTable;
+import com.example.mohamipick.models.Avocat;
 import com.example.mohamipick.models.RendezVous;
 import com.example.mohamipick.models.Utilisateur;
 import com.example.mohamipick.session.Session;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -41,7 +52,17 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
 
     private UtilisateurTable utilisateurs;
     private Utilisateur moi;
+    private Avocat fiche; // fiche publique de l'avocat, ou null pour un client ou un admin
     private boolean edition; // vrai pendant la modification des informations
+
+    // Champs de la fiche publique (avocat)
+    private static final int[] CHAMPS_AVOCAT = {R.id.sp_specialite, R.id.et_city, R.id.et_price,
+            R.id.et_experience, R.id.et_languages};
+
+    /** Galerie du téléphone : ne demande aucune permission. */
+    private final ActivityResultLauncher<PickVisualMediaRequest> galerie =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(),
+                    this::changerPhoto);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,7 +85,19 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         BarreNavigation.installer(this, R.id.nav_profil);
-        findViewById(R.id.btn_photo).setVisibility(View.GONE); // pas de photo dans la base
+
+        // La fiche publique et la photo ne concernent que l'avocat
+        if (moi.role == Utilisateur.Role.AVOCAT) fiche = new AvocatTable(this).getById(moi.id);
+        findViewById(R.id.layout_avocat).setVisibility(fiche != null ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btn_photo).setVisibility(fiche != null ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btn_photo).setOnClickListener(v -> galerie.launch(
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build()));
+        ((Spinner) findViewById(R.id.sp_specialite)).setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item,
+                getResources().getStringArray(R.array.specialites)));
+        for (int champ : CHAMPS_AVOCAT) findViewById(champ).setEnabled(false);
 
         // Les statistiques et « Mes rendez-vous » ne concernent que le client
         if (moi.role != Utilisateur.Role.CLIENT) {
@@ -125,6 +158,33 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
         texte(R.id.et_name, moi.nom);
         texte(R.id.et_email, moi.email);
         texte(R.id.et_phone, moi.telephone);
+        if (fiche != null) afficherFiche();
+    }
+
+    private void afficherFiche() {
+        int position = Arrays.asList(getResources().getStringArray(R.array.specialites))
+                .indexOf(fiche.specialite);
+        ((Spinner) findViewById(R.id.sp_specialite)).setSelection(Math.max(position, 0));
+        texte(R.id.et_city, fiche.ville);
+        texte(R.id.et_price, chiffres(fiche.prix));            // « 300 DH » -> « 300 »
+        texte(R.id.et_experience, chiffres(fiche.experience)); // « 8 ans » -> « 8 »
+        texte(R.id.et_languages, fiche.langues);
+        afficherPhoto();
+    }
+
+    /** Affiche la photo à la place des initiales, si l'avocat en a une. */
+    private void afficherPhoto() {
+        ImageView photo = findViewById(R.id.iv_photo);
+        boolean existe = ProfilAvocatActivity.chargerPhoto(photo, moi.id);
+        photo.setVisibility(existe ? View.VISIBLE : View.GONE);
+    }
+
+    /** Appelée au retour de la galerie ; image est null si l'avocat n'a rien choisi. */
+    private void changerPhoto(Uri image) {
+        if (image == null) return;
+        boolean enregistree = PhotoAvocat.enregistrer(this, moi.id, image);
+        if (enregistree) afficherPhoto();
+        message(getString(enregistree ? R.string.profil_photo_saved : R.string.profil_photo_error));
     }
 
     private void afficherStatistiques() {
@@ -145,6 +205,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
         findViewById(R.id.et_name).setEnabled(active);
         findViewById(R.id.et_email).setEnabled(active);
         findViewById(R.id.et_phone).setEnabled(active);
+        for (int champ : CHAMPS_AVOCAT) findViewById(champ).setEnabled(active);
         findViewById(R.id.btn_edit).setVisibility(active ? View.INVISIBLE : View.VISIBLE);
         findViewById(R.id.layout_edit_actions).setVisibility(active ? View.VISIBLE : View.GONE);
         effacerErreurs();
@@ -169,6 +230,8 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
             erreur(R.id.til_phone, getString(R.string.profil_invalid_phone));
             return;
         }
+        if (fiche != null && !ficheValide()) return;
+
         // Comme à l'inscription : le nom d'un avocat commence par « Me »
         if (moi.role == Utilisateur.Role.AVOCAT && !nom.startsWith("Me ")) nom = "Me " + nom;
 
@@ -177,15 +240,61 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
             return;
         }
         moi = Session.getUtilisateur(this); // relit le compte modifié
+        if (fiche != null) enregistrerFiche();
         afficherCompte();
         modeEdition(false);
         message(getString(R.string.profil_saved));
+    }
+
+    /** Contrôle les champs de l'avocat et affiche la première erreur trouvée. */
+    private boolean ficheValide() {
+        if (valeur(R.id.et_city).isEmpty()) {
+            erreur(R.id.til_city, getString(R.string.profil_invalid_city));
+        } else if (!valeur(R.id.et_price).matches("[1-9][0-9]{0,5}")) {
+            erreur(R.id.til_price, getString(R.string.profil_invalid_price));
+        } else if (!valeur(R.id.et_experience).matches("[0-9]{0,2}")) { // facultatif
+            erreur(R.id.til_experience, getString(R.string.profil_invalid_experience));
+        } else if (valeur(R.id.et_languages).isEmpty()) {
+            erreur(R.id.til_languages, getString(R.string.profil_invalid_languages));
+        } else {
+            return true;
+        }
+        return false;
+    }
+
+    private void enregistrerFiche() {
+        String specialite = ((Spinner) findViewById(R.id.sp_specialite))
+                .getSelectedItem().toString();
+        // Le libellé long ne change que si la spécialité change
+        String detail = specialite.equals(fiche.specialite) ? fiche.specialiteDetail
+                : "Spécialité : " + specialite;
+
+        AvocatTable avocats = new AvocatTable(this);
+        avocats.modifier(moi.id, specialite, detail, valeur(R.id.et_city),
+                valeur(R.id.et_price) + " DH", experience(valeur(R.id.et_experience)),
+                valeur(R.id.et_languages));
+        fiche = avocats.getById(moi.id);
+    }
+
+    /** « 8 » -> « 8 ans », « 1 » -> « 1 an », vide -> « Non renseignée ». */
+    private static String experience(String annees) {
+        if (annees.isEmpty()) return "Non renseignée";
+        int n = Integer.parseInt(annees);
+        return n + (n > 1 ? " ans" : " an");
+    }
+
+    private static String chiffres(String texte) {
+        return texte.replaceAll("\\D", "");
     }
 
     private void effacerErreurs() {
         erreur(R.id.til_name, null);
         erreur(R.id.til_email, null);
         erreur(R.id.til_phone, null);
+        erreur(R.id.til_city, null);
+        erreur(R.id.til_price, null);
+        erreur(R.id.til_experience, null);
+        erreur(R.id.til_languages, null);
     }
 
     // ---------- Préférences ----------
@@ -238,6 +347,7 @@ public class ProfilUtilisateurActivity extends AppCompatActivity {
                         + "définitivement supprimés.")
                 .setPositiveButton("Supprimer", (d, w) -> {
                     if (utilisateurs.supprimer(moi)) {
+                        PhotoAvocat.supprimer(this, moi.id);
                         message("Compte supprimé");
                         Session.deconnecter(this);
                     } else {

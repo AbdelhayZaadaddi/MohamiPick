@@ -30,6 +30,16 @@
     <string name="profil_saved">Profil mis à jour ✓</string>
     <string name="profil_invalid_name">Veuillez saisir votre nom</string>
     <string name="profil_invalid_phone">Numéro de téléphone invalide</string>
+    <string name="hint_price">Tarif (DH)</string>
+    <string name="hint_experience">Expérience (années)</string>
+    <string name="hint_languages">Langues</string>
+    <string name="label_speciality">Spécialité</string>
+    <string name="profil_invalid_city">Veuillez saisir votre ville</string>
+    <string name="profil_invalid_price">Tarif invalide</string>
+    <string name="profil_invalid_experience">Nombre d\'années invalide</string>
+    <string name="profil_invalid_languages">Veuillez saisir vos langues</string>
+    <string name="profil_photo_saved">Photo mise à jour ✓</string>
+    <string name="profil_photo_error">Impossible de lire cette image</string>
     <string name="cd_profile">Profil</string>
     <string name="cd_edit_photo">Modifier la photo</string>
 

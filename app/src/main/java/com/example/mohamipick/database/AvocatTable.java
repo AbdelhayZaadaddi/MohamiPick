@@ -45,6 +45,20 @@ public class AvocatTable {
         return liste;
     }
 
+    /** Modifie la fiche publique (F9). Le nom et le téléphone sont gérés par UtilisateurTable. */
+    public void modifier(int id, String specialite, String specialiteDetail, String ville,
+                         String prix, String experience, String langues) {
+        ContentValues v = new ContentValues();
+        v.put("specialite", specialite);
+        v.put("specialite_detail", specialiteDetail);
+        v.put("ville", ville);
+        v.put("prix", prix);
+        v.put("experience", experience);
+        v.put("langues", langues);
+        helper.getWritableDatabase()
+                .update("avocats", v, "id = ?", new String[]{String.valueOf(id)});
+    }
+
     /** Fiche d'un avocat qui vient de s'inscrire (id = id de son compte). */
     public void ajouter(int id, String nom, String specialite, String ville, String prix,
                         String telephone) {

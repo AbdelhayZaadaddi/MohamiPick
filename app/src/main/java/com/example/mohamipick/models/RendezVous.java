@@ -75,9 +75,8 @@ public class RendezVous {
 
     /** Vrai si un rendez-vous d'une heure peut commencer à ce moment, selon HORAIRES. */
     public static boolean isCreneauOuvert(Calendar c) {
-        int jour = c.get(Calendar.DAY_OF_WEEK);
         int heure = c.get(Calendar.HOUR_OF_DAY);
-        return jour != Calendar.SATURDAY && jour != Calendar.SUNDAY
+        return !isWeekend(c.getTimeInMillis())
                 && c.get(Calendar.MINUTE) == 0
                 && (heure >= 9 && heure < 12 || heure >= 14 && heure < 18);
     }

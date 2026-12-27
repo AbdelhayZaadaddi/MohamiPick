@@ -4,11 +4,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.view.View;
 import android.widget.EditText;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -146,6 +151,43 @@ public class ReservationTest {
         assertEquals("Mon motif", rdv.getMotif());
         assertEquals(RendezVous.Type.VISIO, rdv.getType());
         assertEquals(RendezVous.Statut.EN_ATTENTE, rdv.getStatut());
+    }
+
+    @Test
+    public void barreEtatEtClavier() {
+        Intent profil = new Intent(context, ProfilAvocatActivity.class)
+                .putExtra(ProfilAvocatActivity.EXTRA_AVOCAT_ID, avocatId);
+        try (ActivityScenario<ProfilAvocatActivity> ecran = ActivityScenario.launch(profil)) {
+            ecran.onActivity(a -> verifierBords(a, R.id.btn_reserver, 0));
+        }
+        Intent resa = new Intent(context, ReservationActivity.class)
+                .putExtra(ProfilAvocatActivity.EXTRA_AVOCAT_ID, avocatId);
+        try (ActivityScenario<ReservationActivity> ecran = ActivityScenario.launch(resa)) {
+            ecran.onActivity(a -> verifierBords(a, R.id.btn_confirmer, 600));
+        }
+    }
+
+    /** Simule les barres système et le clavier : rien d'utile ne doit passer dessous. */
+    private static void verifierBords(Activity a, int bouton, int clavier) {
+        View main = a.findViewById(R.id.main);
+        ViewCompat.dispatchApplyWindowInsets(main, new WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 80, 0, 48))
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, clavier))
+                .build());
+        main.measure(View.MeasureSpec.makeMeasureSpec(main.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(main.getHeight(), View.MeasureSpec.EXACTLY));
+        main.layout(main.getLeft(), main.getTop(), main.getRight(), main.getBottom());
+
+        int[] ecran = new int[2];
+        int[] vue = new int[2];
+        main.getLocationInWindow(ecran);
+        a.findViewById(R.id.btn_back).getLocationInWindow(vue);
+        assertTrue(vue[1] - ecran[1] >= 80);
+
+        View b = a.findViewById(bouton);
+        b.getLocationInWindow(vue);
+        assertTrue(vue[1] - ecran[1] + b.getHeight()
+                <= main.getHeight() - Math.max(48, clavier));
     }
 
     private int reserver(int avocat, long date) {
